@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vedere l'eclissi 20207 in Costa del Sol 😎</title>
+  <title>Vedere l'eclissi 2027 in Costa del Sol 😎</title>
 
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -126,7 +126,7 @@
       </div>
       <div class="min-w-0">
         <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 truncate">
-          Vedere l'eclissi 20207 in Costa del Sol 😎
+          Vedere l'eclissi 2027 in Costa del Sol 😎
         </h1>
         <p class="text-[11px] sm:text-xs text-slate-500 flex items-center gap-1.5 flex-wrap">
           <span id="locationCount">0 località</span>
@@ -258,8 +258,10 @@
 
     /* =====================================================================
        DATI STATICI VERIFICATI
-       Include gli 11 alloggi del CSV Costa del Sol 2027 (26/07 - 03/08)
-       con coordinate GPS reali, info ufficiali Google Maps e link Booking/Airbnb.
+       Include 10 alloggi in Costa del Sol 2027 (26/07 - 03/08, 8 notti):
+       - 5 prenotazioni Booking attive con cancellazione gratuita
+       - Rimossa Carihuela Playa 1D By IVI Real Estate (assenza esplicita AC)
+       - Promossa Marbella Elviria (ex Romana Playa / Don Carlos) a Booking attivo
        ===================================================================== */
     const LOCATIONS_DATA = [
       {
@@ -294,35 +296,6 @@
       {
         id: 'loc-2',
         originalIndex: 2,
-        nome: 'Carihuela Playa 1D By IVI Real Estate',
-        badgeText: 'BLOCCATO · Canc. gratuita',
-        badgeTone: 'emerald',
-        citta: 'Torremolinos',
-        minuti: '2m 46s',
-        minutiSeconds: 166,
-        prezzoNum: 3349.11,
-        prezzoApprox: false,
-        prezzoNota: '8 notti, 26/07–03/08 · esatto 3.349,11€',
-        descrizione: 'Negozi e ristoranti: ottimi, zona La Carihuela (5 min da spiaggia). Attrazioni per bambini: piscina condominiale presente, Parque La Batería e Puerto Marina vicini.',
-        warning: 'ASSENZA DI AC e riscaldamento (Booking). Garage privato gratis, cauzione 300 €, 7,1/10 (15 rec.).',
-        isCritical: true,
-        lat: 36.60426,
-        lng: -4.50920,
-        nomeGoogle: 'Carihuela Playa 1D By IVI Real Estate',
-        indirizzo: 'Calle Salvador Allende, 40 (bloq. 5, 1ºD), 29620 Torremolinos, Málaga, Spagna',
-        categoria: 'Appartamento vacanze',
-        rating: null,
-        recensioni: null,
-        orari: 'Gestore IVI: Lun–Dom 10:00–18:00',
-        telefono: '+34 640 18 14 85',
-        sito: 'http://www.ivirealestate.com/',
-        googleNote: 'Scheda appartamento senza recensioni Google dirette. Profilo agenzia IVI Real Estate su Google: 4,5/5 (420 rec.).',
-        googleUrl: 'https://www.google.com/maps/search/?api=1&query=Carihuela+Playa+1D+By+IVI+Real+Estate+Torremolinos&query_place_id=ChIJ28MG6nD8cg0RMNJJVG_YMbI',
-        bookingUrl: 'https://www.booking.com/hotel/es/carihuela-playa-1d-by-ivi-real-estate.html'
-      },
-      {
-        id: 'loc-3',
-        originalIndex: 3,
         nome: 'Marbella Villas',
         badgeText: 'BLOCCATO · Canc. gratuita',
         badgeTone: 'emerald',
@@ -333,7 +306,7 @@
         prezzoApprox: false,
         prezzoNota: '8 notti, 26/07–03/08 · esatto 3.392,93€',
         descrizione: 'Negozi e ristoranti: discreti, zona residenziale tranquilla con chiringuitos a piedi. Attrazioni per bambini: piscina e giardino; poche attrazioni serali (serve auto per Marbella centro).',
-        warning: '8,1/10 (437 rec.); verificare AC e parcheggio.',
+        warning: '8,1/10 (437 rec.); sezione parcheggio su Booking (verificare costi) e AC.',
         isCritical: false,
         lat: 36.48920,
         lng: -4.76446,
@@ -345,13 +318,13 @@
         orari: '',
         telefono: '+34 952 83 01 93',
         sito: 'https://costa-vacations.com/marbella-villas/',
-        googleNote: 'Condivide l’area del Club Playa Real (marker leggermente distanziato sulla mappa per cliccarli entrambi).',
+        googleNote: 'Condivide l’area del Club Playa Real (marker separati sulla mappa per cliccarli entrambi).',
         googleUrl: 'https://www.google.com/maps/search/?api=1&query=Marbella+Villas+Marbesa+Marbella&query_place_id=ChIJwRewUZYhcw0RiW1BeXP4BTs',
         bookingUrl: 'https://www.booking.com/hotel/es/villas-marbesa-club.it.html'
       },
       {
-        id: 'loc-4',
-        originalIndex: 4,
+        id: 'loc-3',
+        originalIndex: 3,
         nome: 'Apartamento Sea View By Solymar Properties',
         badgeText: 'BLOCCATO · Canc. gratuita',
         badgeTone: 'emerald',
@@ -379,6 +352,36 @@
         bookingUrl: 'https://www.booking.com/hotel/es/apartamento-sea-view-by-solymar-holiday.html'
       },
       {
+        id: 'loc-4',
+        originalIndex: 4,
+        nome: 'Marbella Elviria: 3 Dorm, Playa andando y Piscina',
+        badgeText: 'BLOCCATO · Canc. gratuita',
+        badgeTone: 'emerald',
+        citta: 'Marbella (Elviria)',
+        minuti: '~3m 15s - 3m 20s',
+        minutiSeconds: 198,
+        prezzoNum: 4656.57,
+        prezzoApprox: false,
+        prezzoNota: '8 notti, 26/07–03/08 · esatto 4.656,57€',
+        descrizione: 'Negozi e ristoranti: buoni, 10-12 min centro Elviria (80 m da White Pearl Beach). Attrazioni per bambini: diverse piscine comuni, idromassaggio e sauna.',
+        warning: '2 soli bagni; sezione parcheggio su Booking (verificare costi, AC e indirizzo esatto in conferma).',
+        isCritical: false,
+        lat: 36.49247,
+        lng: -4.77571,
+        nomeGoogle: 'Jardines De Don Carlos',
+        indirizzo: 'Elviria, Av. Concha Nácar, 4, 29604 Marbella, Málaga, Spagna',
+        categoria: 'Complesso residenziale / appartamenti',
+        rating: 4.7,
+        recensioni: 103,
+        orari: 'Lun–Sab: 10:00–18:00 · Dom: Chiuso',
+        telefono: '',
+        sito: '',
+        googleNote: 'Coincide con il complesso Don Carlos / Romana Playa del PDF Airbnb (4.047 € su 7 notti). Aggiungere il link diretto Booking dalla conferma e verificare l’indirizzo civico esatto.',
+        googleUrl: 'https://www.google.com/maps/search/?api=1&query=Jardines+De+Don+Carlos+Elviria+Marbella&query_place_id=ChIJMxlVNowgcw0R05fVv2bUmqc',
+        airbnbUrl: 'https://www.airbnb.it/s/Jardines-de-Don-Carlos--Elviria--Marbella/homes',
+        airbnbLabel: 'Cerca Airbnb (Don Carlos)'
+      },
+      {
         id: 'loc-5',
         originalIndex: 5,
         nome: 'Marbella Beach Resort at Club Playa Real',
@@ -389,9 +392,9 @@
         minutiSeconds: 195,
         prezzoNum: 5067.36,
         prezzoApprox: false,
-        prezzoNota: '8 notti, 26/07–03/08 · 4.146€ non rimb.',
+        prezzoNota: '8 notti, 26/07–03/08 · 2 unità (4.146€ non rimb.)',
         descrizione: 'Negozi e ristoranti: buoni in zona Elviria/Marbesa (~70 m dalla spiaggia). Attrazioni per bambini: piscine (esterna, interna, bimbi).',
-        warning: 'Prezzo più alto (2 unità, 4 cam, 4 bagni, AC sì), park coperto 10 €/notte, reception 9–18.',
+        warning: 'Più cara tra le Booking (2 unità, 4 cam, 4 bagni, AC sì), park coperto 10 €/notte, reception 9–18.',
         isCritical: false,
         lat: 36.48927,
         lng: -4.76449,
@@ -450,7 +453,7 @@
         prezzoApprox: false,
         prezzoNota: '8 notti, 26/07–03/08 · tasse incl.',
         descrizione: 'Negozi e ristoranti: ottimi, 6-10 min da spiaggia. Attrazioni per bambini: 5 piscine con scivoli estivi e Parque de la Paloma accanto.',
-        warning: '100% NON RIMBORSABILE subito, 2 divani letto, cauzione 100 € contanti, lettini a pagamento; AC da confermare.',
+        warning: '100% NON RIMBORSABILE subito, 2 divani letto, cauzione 100 € contanti (x app.?), lettini extra; AC da confermare.',
         isCritical: true,
         lat: 36.590584,
         lng: -4.528332,
@@ -473,36 +476,6 @@
       {
         id: 'loc-8',
         originalIndex: 8,
-        nome: 'Romana Playa / Jardines De Don Carlos',
-        badgeText: 'Airbnb',
-        badgeTone: 'rose',
-        citta: 'Marbella (Elviria)',
-        minuti: '~3m 15s - 3m 20s',
-        minutiSeconds: 198,
-        prezzoNum: 4625,
-        prezzoApprox: true,
-        prezzoNota: 'stimati 8 notti · 4.047€ su 7 notti',
-        descrizione: 'Negozi e ristoranti: buoni, 10-12 min centro Elviria (80 m da White Pearl Beach). Attrazioni per bambini: diverse piscine comuni, idromassaggio e sauna.',
-        warning: '2 soli bagni, prezzo stimato alto su 8 notti (4047 € era per 7 notti).',
-        isCritical: false,
-        lat: 36.49247,
-        lng: -4.77571,
-        nomeGoogle: 'Jardines De Don Carlos',
-        indirizzo: 'Elviria, Av. Concha Nácar, 4, 29604 Marbella, Málaga, Spagna',
-        categoria: 'Complesso residenziale / appartamenti',
-        rating: 4.7,
-        recensioni: 103,
-        orari: 'Lun–Sab: 10:00–18:00 · Dom: Chiuso',
-        telefono: '',
-        sito: '',
-        googleNote: 'Nel complesso sono presenti più annunci Airbnb: il link apre la ricerca mirata su Jardines de Don Carlos.',
-        googleUrl: 'https://www.google.com/maps/search/?api=1&query=Jardines+De+Don+Carlos+Elviria+Marbella&query_place_id=ChIJMxlVNowgcw0R05fVv2bUmqc',
-        airbnbUrl: 'https://www.airbnb.it/s/Jardines-de-Don-Carlos--Elviria--Marbella/homes',
-        airbnbLabel: 'Cerca Airbnb'
-      },
-      {
-        id: 'loc-9',
-        originalIndex: 9,
         nome: 'Erisa',
         badgeText: 'Airbnb · da PDF',
         badgeTone: 'sky',
@@ -531,8 +504,8 @@
         airbnbLabel: 'Airbnb (Erisa 2-31)'
       },
       {
-        id: 'loc-10',
-        originalIndex: 10,
+        id: 'loc-9',
+        originalIndex: 9,
         nome: 'Parque Marbella',
         badgeText: 'Airbnb · da PDF',
         badgeTone: 'sky',
@@ -543,7 +516,7 @@
         prezzoApprox: true,
         prezzoNota: 'stimati 8 notti · 4.508€ su 7 notti',
         descrizione: 'Negozi e ristoranti: ottimi, 200 m dal mare e 11 min dal centro. Attrazioni per bambini: 3 piscine comuni, 4 cam, 3 bagni.',
-        warning: 'Prezzo molto alto su 8 notti; verificare AC e cancellazione.',
+        warning: 'Prezzo molto alto su 8 notti; verificare disponibilità 26/07, AC e cancellazione.',
         isCritical: false,
         lat: 36.50896,
         lng: -4.89256,
@@ -555,14 +528,14 @@
         orari: 'Lun–Ven: 10:00–18:00 · Sab–Dom: 10:00–14:00',
         telefono: '+34 649 99 98 67',
         sito: 'http://www.skolmarbellaholidays.com/',
-        googleNote: 'Dati Google della scheda del complesso. L’unità esatta da 4 camere non risulta univoca online: il link apre la ricerca su Parque Marbella.',
-        googleUrl: 'https://www.google.com/maps/search/?api=1&query=Parque+Marbella+Spain&query_place_id=ChIJ36tNkAnYcg0Rq-y1B7mdbA4',
+        googleNote: 'Rimosso il vecchio place_id generico della città di Marbella: il link ora cerca direttamente l’indirizzo di Parque apartments. L’unità esatta da 4 camere su Airbnb va verificata col PDF.',
+        googleUrl: 'https://www.google.com/maps/search/?api=1&query=Parque+apartments+Av.+Arias+Maldonado+11+29602+Marbella',
         airbnbUrl: 'https://www.airbnb.it/s/Parque-Marbella--Marbella--Spagna/homes',
         airbnbLabel: 'Cerca Airbnb'
       },
       {
-        id: 'loc-11',
-        originalIndex: 11,
+        id: 'loc-10',
+        originalIndex: 10,
         nome: 'Villa Burriana',
         badgeText: 'Airbnb · da PDF',
         badgeTone: 'sky',
@@ -754,7 +727,7 @@
         case 'price-desc':
           return list.sort((a, b) => (b.prezzoNum ?? -Infinity) - (a.prezzoNum ?? -Infinity));
         case 'duration-desc':
-          return list.sort((a, b) => b.minutiSeconds - a.minutiSeconds);
+          return list.sort((a, b) => (b.minutiSeconds - a.minutiSeconds) || ((a.prezzoNum ?? Infinity) - (b.prezzoNum ?? Infinity)));
         default:
           return list.sort((a, b) => a.originalIndex - b.originalIndex);
       }
@@ -901,6 +874,7 @@
       const category = item.categoria || '';
       const hours = item.orari || '';
       const phone = item.telefono || '';
+      const phoneHref = phone.replace(/\s+/g, '');
       const website = item.sito || '';
       const googleNote = item.googleNote || '';
       const mapsUrl = item.googleUrl;
@@ -1002,7 +976,7 @@
                   <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
                   </svg>
-                  <a href="tel:${escapeHtml(phone)}" class="text-sky-700 hover:underline">${escapeHtml(phone)}</a>
+                  <a href="tel:${escapeHtml(phoneHref)}" class="text-sky-700 hover:underline">${escapeHtml(phone)}</a>
                 </div>` : ''}
 
               ${googleNote ? `

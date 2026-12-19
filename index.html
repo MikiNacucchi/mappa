@@ -24,9 +24,6 @@
     };
   </script>
 
-  <!-- Leaflet CSS (Mappa di anteprima immediata senza API key) -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-
   <style>
     /* Stili di base e tipografia nitida */
     html, body {
@@ -68,87 +65,43 @@
       transform: translateY(-2px);
     }
 
-    /* Tooltip sintetico al passaggio del mouse sui marker desktop */
-    .leaflet-tooltip.pin-tooltip {
-      background-color: rgba(15, 23, 42, 0.92);
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 11px;
-      font-weight: 600;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
-    }
-    .leaflet-tooltip.pin-tooltip::before {
-      border-top-color: rgba(15, 23, 42, 0.92);
-    }
-
-    /* Marker personalizzati circolari: giallo con bordo rosso (come nel bozzetto) */
-    .eclipse-pin-wrapper {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      cursor: pointer;
-    }
-    .eclipse-pin {
-      width: 24px;
-      height: 24px;
-      border-radius: 9999px;
-      background-color: #fde047;
-      border: 3.5px solid #ef4444;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.35);
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .eclipse-pin-wrapper:hover .eclipse-pin {
-      transform: scale(1.18);
-    }
-    .eclipse-pin-wrapper.is-active .eclipse-pin {
-      width: 28px;
-      height: 28px;
-      background-color: #fde047;
-      border-color: #dc2626;
-      box-shadow: 0 0 0 5px rgba(22, 163, 74, 0.4), 0 6px 16px rgba(15, 23, 42, 0.4);
-      transform: scale(1.08);
-    }
-
-    /* Personalizzazione della "nuvoletta" (Popup Leaflet in stile Google Maps InfoWindow) */
-    .leaflet-popup-content-wrapper {
-      border-radius: 16px !important;
+    /* Personalizzazione InfoWindow Google Maps per allinearla al design pulito */
+    .gm-style-iw.gm-style-iw-c {
       padding: 0 !important;
-      overflow: hidden;
+      background-color: #ffffff !important;
+      border-radius: 16px !important;
       box-shadow: 0 14px 36px rgba(15, 23, 42, 0.22), 0 2px 8px rgba(15, 23, 42, 0.08) !important;
       border: 1px solid #e2e8f0;
       font-family: 'Inter', system-ui, sans-serif !important;
     }
-    .leaflet-popup-content {
-      margin: 0 !important;
-      width: 290px !important;
-      line-height: 1.4 !important;
+    .gm-style-iw-d {
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      max-height: 62vh !important;
     }
-    .leaflet-popup-tip {
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16) !important;
+    .gm-style-iw-chr {
+      position: absolute !important;
+      top: 6px;
+      right: 6px;
+      z-index: 10;
+      height: auto !important;
     }
-    .leaflet-container a.leaflet-popup-close-button {
-      top: 8px !important;
-      right: 8px !important;
+    .gm-style-iw-chr button.gm-ui-hover-effect {
       width: 28px !important;
       height: 28px !important;
+      border-radius: 9999px !important;
+      background: rgba(255, 255, 255, 0.94) !important;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18) !important;
       display: flex !important;
-      align-items: center;
-      justify-content: center;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.92);
-      color: #334155 !important;
-      font-size: 18px !important;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
-      z-index: 10;
-      padding: 0 !important;
+      align-items: center !important;
+      justify-content: center !important;
+      opacity: 1 !important;
     }
-    .leaflet-container a.leaflet-popup-close-button:hover {
-      background: #ffffff;
-      color: #0f172a !important;
+    .gm-style-iw-chr button.gm-ui-hover-effect > span {
+      margin: 0 !important;
+    }
+    .gm-style-iw-ch {
+      display: none !important;
     }
 
     /* Evidenziazione prezzi con cifre incolonnate */
@@ -157,31 +110,30 @@
     }
   </style>
 </head>
-<body class="h-[100dvh] min-h-[620px] flex flex-col overflow-hidden bg-slate-50 text-slate-900">
+<body class="h-[100dvh] flex flex-col overflow-hidden bg-slate-50 text-slate-900">
 
   <!-- =========================================================
        HEADER MINIMALE
-       Titolo sintetico, conteggio e ordinamento
        ========================================================= -->
-  <header class="shrink-0 w-full px-3 sm:px-5 pt-3 pb-1 flex items-center justify-between gap-2 max-w-[1600px] mx-auto">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <!-- Icona Eclissi SVG inline -->
-      <div class="w-8 h-8 rounded-xl bg-slate-900 flex items-center justify-center shrink-0 shadow-sm" aria-hidden="true">
-        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none">
-          <circle cx="12" cy="12" r="7.5" fill="#fde047" stroke="#f59e0b" stroke-width="1.2"/>
-          <circle cx="14.2" cy="10.8" r="6.2" fill="#0f172a"/>
+  <header class="shrink-0 w-full max-w-[1600px] mx-auto px-3 sm:px-5 pt-3 pb-2 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+      <!-- Icona eclissi SVG inline -->
+      <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-900 flex items-center justify-center shrink-0 shadow-sm" aria-hidden="true">
+        <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="8" fill="#fde047" stroke="#f59e0b" stroke-width="1.5"/>
+          <circle cx="14.2" cy="11.2" r="6.3" fill="#0f172a"/>
         </svg>
       </div>
       <div class="min-w-0">
-        <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900 truncate leading-tight">
-          Costa del Sol 2027 — Eclissi
+        <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 truncate">
+          Costa del Sol 2027 · Eclissi Totale
         </h1>
-        <p class="text-[11px] sm:text-xs text-slate-500 flex items-center gap-1.5 leading-tight">
+        <p class="text-[11px] sm:text-xs text-slate-500 flex items-center gap-1.5 flex-wrap">
           <span id="locationCount">0 località</span>
           <span class="text-slate-300">•</span>
-          <span id="dataStatusBadge" class="inline-flex items-center gap-1 font-medium text-emerald-700">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            Dati Google statici
+          <span id="dataStatusBadge" class="inline-flex items-center gap-1 font-medium text-slate-600">
+            <span id="dataStatusDot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+            <span id="dataStatusText">Google Maps</span>
           </span>
         </p>
       </div>
@@ -243,18 +195,36 @@
   </section>
 
   <!-- =========================================================
-       SEZIONE 2: MAPPA INTERATTIVA CON SINCRONISMO BIDIREZIONALE
+       SEZIONE 2: MAPPA GOOGLE CON SINCRONISMO BIDIREZIONALE
        ========================================================= -->
   <main class="flex-1 min-h-0 w-full max-w-[1600px] mx-auto px-3 sm:px-5 pb-3 sm:pb-4 flex flex-col">
-    <div class="relative flex-1 w-full rounded-2xl border-2 border-slate-900/15 bg-sky-100 shadow-sm overflow-hidden">
-      <!-- Contenitore Mappa Leaflet (funziona ovunque senza API Key) -->
-      <div id="leafletMap" class="w-full h-full z-0"></div>
+    <div class="relative flex-1 w-full rounded-2xl border-2 border-slate-900/15 bg-slate-100 shadow-sm overflow-hidden">
+      <!-- Contenitore Google Maps JavaScript API -->
+      <div id="googleMap" class="w-full h-full z-0"></div>
+
+      <!-- Overlay informativo (mostrato solo finché la API Key è placeholder, in caricamento o in errore) -->
+      <div
+        id="mapOverlay"
+        class="hidden absolute inset-0 z-20 flex items-center justify-center p-4 bg-slate-100/95 backdrop-blur-sm"
+      >
+        <div class="max-w-md w-full bg-white rounded-2xl border border-slate-200 shadow-lg p-5 text-center space-y-2.5">
+          <div id="mapOverlayIcon" class="w-10 h-10 mx-auto rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 8v4"/>
+              <path d="M12 16h.01"/>
+            </svg>
+          </div>
+          <h3 id="mapOverlayTitle" class="text-sm sm:text-base font-bold text-slate-900"></h3>
+          <p id="mapOverlayMessage" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+        </div>
+      </div>
 
       <!-- Pulsante rapido "Mostra tutti" -->
       <button
         id="fitBoundsBtn"
         type="button"
-        class="absolute bottom-4 left-3 sm:left-4 z-[450] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/95 hover:bg-white border border-slate-200 shadow-md text-xs font-semibold text-slate-700 transition active:scale-95"
+        class="absolute bottom-4 left-3 sm:left-4 z-10 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/95 hover:bg-white border border-slate-200 shadow-md text-xs font-semibold text-slate-700 transition active:scale-95"
         title="Centra la mappa su tutti i punti"
       >
         <svg class="w-3.5 h-3.5 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -278,14 +248,18 @@
     <div id="toastInner" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-xl max-w-[90vw] text-center"></div>
   </div>
 
-  <!-- Leaflet JS -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-
   <script>
     /* =====================================================================
-       DATI STATICI VERIFICATI (Nessuna API Key necessaria)
+       CONFIGURAZIONE GOOGLE MAPS API KEY
+       Sostituisci 'YOUR_API_KEY_HERE' con la tua chiave reale generata su
+       Google Cloud Console (con la sola "Maps JavaScript API" abilitata).
+       ===================================================================== */
+    const GOOGLE_MAPS_API_KEY = 'YOUR_API_KEY_HERE';
+
+    /* =====================================================================
+       DATI STATICI VERIFICATI
        Include gli 11 alloggi del CSV Costa del Sol 2027 (26/07 - 03/08)
-       con coordinate GPS reali e informazioni ufficiali Google Maps.
+       con coordinate GPS reali, info ufficiali Google Maps e link Booking/Airbnb.
        ===================================================================== */
     const LOCATIONS_DATA = [
       {
@@ -314,7 +288,8 @@
         telefono: '',
         sito: '',
         googleNote: 'Nessuna scheda Google Business dedicata con recensioni per questo indirizzo.',
-        googleUrl: 'https://www.google.com/maps/search/?api=1&query=Luxury+Carihuela+Beach+194+Avenida+Carlota+Alessandri+Torremolinos&query_place_id=ChIJBUoCCnf8cg0R_-yTo38gj9A'
+        googleUrl: 'https://www.google.com/maps/search/?api=1&query=Luxury+Carihuela+Beach+194+Avenida+Carlota+Alessandri+Torremolinos&query_place_id=ChIJBUoCCnf8cg0R_-yTo38gj9A',
+        bookingUrl: 'https://www.booking.com/hotel/es/carihuela-beach-torremolinos123.it.html'
       },
       {
         id: 'loc-2',
@@ -342,7 +317,8 @@
         telefono: '+34 640 18 14 85',
         sito: 'http://www.ivirealestate.com/',
         googleNote: 'Scheda appartamento senza recensioni Google dirette. Profilo agenzia IVI Real Estate su Google: 4,5/5 (420 rec.).',
-        googleUrl: 'https://www.google.com/maps/search/?api=1&query=Carihuela+Playa+1D+By+IVI+Real+Estate+Torremolinos&query_place_id=ChIJ28MG6nD8cg0RMNJJVG_YMbI'
+        googleUrl: 'https://www.google.com/maps/search/?api=1&query=Carihuela+Playa+1D+By+IVI+Real+Estate+Torremolinos&query_place_id=ChIJ28MG6nD8cg0RMNJJVG_YMbI',
+        bookingUrl: 'https://www.booking.com/hotel/es/carihuela-playa-1d-by-ivi-real-estate.html'
       },
       {
         id: 'loc-3',
@@ -370,7 +346,8 @@
         telefono: '+34 952 83 01 93',
         sito: 'https://costa-vacations.com/marbella-villas/',
         googleNote: 'Condivide l’area del Club Playa Real (marker leggermente distanziato sulla mappa per cliccarli entrambi).',
-        googleUrl: 'https://www.google.com/maps/search/?api=1&query=Marbella+Villas+Marbesa+Marbella&query_place_id=ChIJwRewUZYhcw0RiW1BeXP4BTs'
+        googleUrl: 'https://www.google.com/maps/search/?api=1&query=Marbella+Villas+Marbesa+Marbella&query_place_id=ChIJwRewUZYhcw0RiW1BeXP4BTs',
+        bookingUrl: 'https://www.booking.com/hotel/es/villas-marbesa-club.it.html'
       },
       {
         id: 'loc-4',
@@ -398,7 +375,8 @@
         telefono: '',
         sito: '',
         googleNote: 'Su Google Maps è presente l’indirizzo civico; nessuna scheda attività dedicata con recensioni.',
-        googleUrl: 'https://www.google.com/maps/search/?api=1&query=6+Calle+Octavio+Lopez+Torre+del+Mar&query_place_id=ChIJ63O82ZdHcg0Rly-VqIuwHFs'
+        googleUrl: 'https://www.google.com/maps/search/?api=1&query=6+Calle+Octavio+Lopez+Torre+del+Mar&query_place_id=ChIJ63O82ZdHcg0Rly-VqIuwHFs',
+        bookingUrl: 'https://www.booking.com/hotel/es/apartamento-sea-view-by-solymar-holiday.html'
       },
       {
         id: 'loc-5',
@@ -426,7 +404,8 @@
         telefono: '+34 952 83 01 93',
         sito: 'https://costa-vacations.com/marbella-beach-resort/',
         googleNote: 'Scheda principale “Club Playa Real” su Google Maps: 3,7/5 (396 rec.).',
-        googleUrl: 'https://www.google.com/maps/search/?api=1&query=Marbella+Beach+Resort+at+Club+Playa+Real&query_place_id=ChIJYZ8lanAhcw0RMSaZ_wsNrUI'
+        googleUrl: 'https://www.google.com/maps/search/?api=1&query=Marbella+Beach+Resort+at+Club+Playa+Real&query_place_id=ChIJYZ8lanAhcw0RMSaZ_wsNrUI',
+        bookingUrl: 'https://www.booking.com/hotel/es/marbella-beach-resort.it.html'
       },
       {
         id: 'loc-6',
@@ -454,7 +433,9 @@
         telefono: '',
         sito: '',
         googleNote: 'Annuncio Airbnb privato senza scheda Google dedicata (attenzione: da non confondere con l’omonimo Hotel Monarque El Rodeo in centro).',
-        googleUrl: 'https://www.google.com/maps/search/?api=1&query=El+Rodeo+Marbella+Spain'
+        googleUrl: 'https://www.google.com/maps/search/?api=1&query=El+Rodeo+Marbella+Spain',
+        airbnbUrl: 'https://www.airbnb.com/rooms/592497829183844796',
+        airbnbLabel: 'Airbnb'
       },
       {
         id: 'loc-7',
@@ -480,9 +461,14 @@
         recensioni: 9,
         orari: '',
         telefono: '+34 603 61 64 61',
-        sito: 'https://diamantespain.eu/apartaments/',
+        sito: '',
         googleNote: '',
-        googleUrl: 'https://www.google.com/maps/search/?api=1&query=Diamante+Home+in+Spain+BenalBeach+Apartments&query_place_id=ChIJ-b_pM5T9cg0RiOZaNhUCuOQ'
+        googleUrl: 'https://www.google.com/maps/search/?api=1&query=Diamante+Home+in+Spain+BenalBeach+Apartments&query_place_id=ChIJ-b_pM5T9cg0RiOZaNhUCuOQ',
+        bookingUrl: 'https://www.booking.com/hotel/es/diamante-apartment-benalbeach-615.html',
+        directLinks: [
+          { label: 'Diretto 615', url: 'https://diamantespain.eu/apartaments/benalbeach-apartament-615-en/' },
+          { label: 'Diretto 622', url: 'https://diamantespain.eu/apartment-in-spain-benal-beach-622/' }
+        ]
       },
       {
         id: 'loc-8',
@@ -509,8 +495,10 @@
         orari: 'Lun–Sab: 10:00–18:00 · Dom: Chiuso',
         telefono: '',
         sito: '',
-        googleNote: '',
-        googleUrl: 'https://www.google.com/maps/search/?api=1&query=Jardines+De+Don+Carlos+Elviria+Marbella&query_place_id=ChIJMxlVNowgcw0R05fVv2bUmqc'
+        googleNote: 'Nel complesso sono presenti più annunci Airbnb: il link apre la ricerca mirata su Jardines de Don Carlos.',
+        googleUrl: 'https://www.google.com/maps/search/?api=1&query=Jardines+De+Don+Carlos+Elviria+Marbella&query_place_id=ChIJMxlVNowgcw0R05fVv2bUmqc',
+        airbnbUrl: 'https://www.airbnb.it/s/Jardines-de-Don-Carlos--Elviria--Marbella/homes',
+        airbnbLabel: 'Cerca Airbnb'
       },
       {
         id: 'loc-9',
@@ -537,8 +525,10 @@
         orari: 'Ufficio Marina: Lun–Ven 8:30–17:00',
         telefono: '+34 952 00 81 09',
         sito: 'https://www.puertomarinabenalmadena.com/',
-        googleNote: 'Valutazione riferita al porto turistico Puerto Marina; l’annuncio privato Erisa non ha scheda Google dedicata.',
-        googleUrl: 'https://www.google.com/maps/search/?api=1&query=Puerto+Marina+Torremolinos+Benalmadena&query_place_id=ChIJ330SE2X8cg0R2koQwZJV0Fk'
+        googleNote: 'Valutazione Google riferita a Puerto Marina. Link Airbnb puntato all’unità più affine dell’Edificio Erisa (Erisa 2-31 di IVI): da verificare col PDF.',
+        googleUrl: 'https://www.google.com/maps/search/?api=1&query=Puerto+Marina+Torremolinos+Benalmadena&query_place_id=ChIJ330SE2X8cg0R2koQwZJV0Fk',
+        airbnbUrl: 'https://www.airbnb.com/rooms/38692699',
+        airbnbLabel: 'Airbnb (Erisa 2-31)'
       },
       {
         id: 'loc-10',
@@ -565,8 +555,10 @@
         orari: 'Lun–Ven: 10:00–18:00 · Sab–Dom: 10:00–14:00',
         telefono: '+34 649 99 98 67',
         sito: 'http://www.skolmarbellaholidays.com/',
-        googleNote: 'Dati Google della scheda del complesso “Parque apartments, Marbella” (accanto al Parque de la Constitución).',
-        googleUrl: 'https://www.google.com/maps/search/?api=1&query=Parque+Marbella+Spain&query_place_id=ChIJ36tNkAnYcg0Rq-y1B7mdbA4'
+        googleNote: 'Dati Google della scheda del complesso. L’unità esatta da 4 camere non risulta univoca online: il link apre la ricerca su Parque Marbella.',
+        googleUrl: 'https://www.google.com/maps/search/?api=1&query=Parque+Marbella+Spain&query_place_id=ChIJ36tNkAnYcg0Rq-y1B7mdbA4',
+        airbnbUrl: 'https://www.airbnb.it/s/Parque-Marbella--Marbella--Spagna/homes',
+        airbnbLabel: 'Cerca Airbnb'
       },
       {
         id: 'loc-11',
@@ -593,8 +585,10 @@
         orari: '',
         telefono: '',
         sito: '',
-        googleNote: 'Valutazione riferita a Playa de Burriana; l’annuncio privato non ha scheda Google dedicata.',
-        googleUrl: 'https://www.google.com/maps/search/?api=1&query=Playa+de+Burriana+Nerja+Spain&query_place_id=ChIJSThaPwklcg0R6ljlfZcK43U'
+        googleNote: 'Valutazione riferita a Playa de Burriana. Link Airbnb corrispondente a casa con 3,5 bagni, piscina comune e jacuzzi a 5 min dalla spiaggia: da verificare col PDF.',
+        googleUrl: 'https://www.google.com/maps/search/?api=1&query=Playa+de+Burriana+Nerja+Spain&query_place_id=ChIJSThaPwklcg0R6ljlfZcK43U',
+        airbnbUrl: 'https://www.airbnb.com/rooms/1438065341188476838',
+        airbnbLabel: 'Airbnb (prob.)'
       }
     ];
 
@@ -606,43 +600,124 @@
       displayItems: [],          // Località ordinate per visualizzazione
       selectedId: null,          // ID della località attiva
       sortMode: 'default',       // Ordine corrente
-      leafletMap: null,          // Istanza mappa Leaflet
-      leafletMarkers: new Map()  // id -> L.marker
+      mapReady: false,           // True quando Google Maps e i marker sono pronti
+      googleMap: null,
+      googleMarkers: new Map(),
+      googleInfoWindow: null
     };
 
     /* =====================================================================
-       UTILITÀ GENERALI (Sanificazione, Formattazione, Toast)
+       UTILITÀ GENERALI (Sanificazione, Formattazione, Toast, Offset Marker)
        ===================================================================== */
     function escapeHtml(value) {
-      if (value === null || value === undefined) return '';
-      return String(value)
+      return String(value ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+        .replace(/'/g, '&#39;');
     }
 
-    function formatEuroPrice(num, approx = false) {
-      if (num === null || !Number.isFinite(num)) return '—';
-      const rounded = Math.round(num);
-      const formatted = rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '€';
-      return approx ? `~${formatted}` : formatted;
+    function formatEuroPrice(amount, isApprox = false) {
+      if (amount === null || amount === undefined || Number.isNaN(Number(amount))) {
+        return '—';
+      }
+      const rounded = Math.round(Number(amount));
+      const sign = rounded < 0 ? '-' : '';
+      const formatted = String(Math.abs(rounded)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return `${isApprox ? '~' : ''}${sign}${formatted}€`;
     }
 
     function getBadgeClasses(tone) {
       switch (tone) {
         case 'emerald':
-          return 'bg-emerald-50 text-emerald-800 border-emerald-200';
-        case 'amber':
-          return 'bg-amber-50 text-amber-800 border-amber-200';
+          return 'bg-emerald-50 border-emerald-200 text-emerald-700';
         case 'rose':
-          return 'bg-rose-50 text-rose-800 border-rose-200';
+          return 'bg-rose-50 border-rose-200 text-rose-700';
+        case 'amber':
+          return 'bg-amber-50 border-amber-200 text-amber-800';
         case 'sky':
-          return 'bg-sky-50 text-sky-800 border-sky-200';
+          return 'bg-sky-50 border-sky-200 text-sky-700';
         default:
-          return 'bg-slate-100 text-slate-700 border-slate-200';
+          return 'bg-slate-50 border-slate-200 text-slate-700';
       }
+    }
+
+    function setEngineStatusBadge(status) {
+      const badge = document.getElementById('dataStatusBadge');
+      const dot = document.getElementById('dataStatusDot');
+      const text = document.getElementById('dataStatusText');
+      if (!badge || !dot || !text) return;
+
+      switch (status) {
+        case 'ready':
+          badge.className = 'inline-flex items-center gap-1 font-medium text-emerald-700';
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+          text.textContent = 'Google Maps attiva';
+          break;
+        case 'loading':
+          badge.className = 'inline-flex items-center gap-1 font-medium text-sky-700';
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse';
+          text.textContent = 'Caricamento Google Maps…';
+          break;
+        case 'placeholder':
+          badge.className = 'inline-flex items-center gap-1 font-medium text-amber-700';
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+          text.textContent = 'API Key da sostituire';
+          break;
+        default:
+          badge.className = 'inline-flex items-center gap-1 font-medium text-red-700';
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-red-500';
+          text.textContent = 'Errore Google Maps';
+      }
+    }
+
+    function showMapOverlay({ title, message, tone = 'amber' }) {
+      const overlay = document.getElementById('mapOverlay');
+      const iconBox = document.getElementById('mapOverlayIcon');
+      const titleEl = document.getElementById('mapOverlayTitle');
+      const msgEl = document.getElementById('mapOverlayMessage');
+      if (!overlay || !iconBox || !titleEl || !msgEl) return;
+
+      titleEl.textContent = title;
+      msgEl.innerHTML = message;
+
+      if (tone === 'red') {
+        iconBox.className = 'w-10 h-10 mx-auto rounded-xl bg-red-50 border border-red-200 flex items-center justify-center text-red-600';
+      } else if (tone === 'sky') {
+        iconBox.className = 'w-10 h-10 mx-auto rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-600';
+      } else {
+        iconBox.className = 'w-10 h-10 mx-auto rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600';
+      }
+
+      overlay.classList.remove('hidden');
+    }
+
+    function hideMapOverlay() {
+      const overlay = document.getElementById('mapOverlay');
+      if (overlay) overlay.classList.add('hidden');
+    }
+
+    // Leggero scostamento visivo SOLO per pin quasi sovrapposti (es. Marbesa),
+    // lasciando intatti lat/lng reali per il tasto "Percorso".
+    function computeDisplayCoords(items) {
+      const placed = [];
+      return items.map(item => {
+        if (item.lat === null || item.lng === null) {
+          return { item, lat: null, lng: null };
+        }
+        let displayLat = item.lat;
+        let displayLng = item.lng;
+        const collides = placed.some(
+          p => Math.abs(p.lat - displayLat) < 0.002 && Math.abs(p.lng - displayLng) < 0.002
+        );
+        if (collides) {
+          displayLat += 0.0026;
+          displayLng += 0.0032;
+        }
+        placed.push({ lat: displayLat, lng: displayLng });
+        return { item, lat: displayLat, lng: displayLng };
+      });
     }
 
     let toastTimer = null;
@@ -664,12 +739,12 @@
       toastTimer = setTimeout(() => {
         toast.classList.remove('opacity-100', 'translate-y-0');
         toast.classList.add('opacity-0', 'translate-y-3');
-      }, 3600);
+      }, 4200);
     }
 
     /* =====================================================================
        ORDINAMENTO E RENDERING CAROSELLO
-       (Badge stato, Nome, Città, Minuti, Descrizione + Warning, Prezzo)
+       (Badge stato, Nome, Città, Minuti, Descrizione + Warning critico, Prezzo)
        ===================================================================== */
     function sortItems(items, mode) {
       const list = [...items];
@@ -710,27 +785,26 @@
         return `
           <button
             type="button"
-              <!-- 4. Breve descrizione + warning critico / nota neutra -->
-              <div class="space-y-1 pt-0.5" title="${escapeHtml(fullDescTooltip)}">
-                ${item.descrizione ? `
-                  <p class="text-[11px] leading-snug text-slate-600 line-clamp-3">
-                    ${escapeHtml(item.descrizione)}
-                  </p>` : ''}
-                ${item.warning ? (item.isCritical ? `
-                  <p class="text-[10.5px] leading-snug text-amber-950 bg-amber-50 border border-amber-300/90 rounded-lg px-2 py-1 flex items-start gap-1.5">
-                    <svg class="w-3.5 h-3.5 text-amber-600 shrink-0 mt-[1px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
-                      <path d="M12 9v4"/>
-                      <path d="M12 17h.01"/>
-                    </svg>
-                    <span class="min-w-0 line-clamp-2"><strong class="font-bold">Warning:</strong> ${escapeHtml(item.warning)}</span>
-                  </p>` : `
-                  <p class="text-[10.5px] leading-snug text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg px-2 py-1 line-clamp-2">
-                    <strong class="font-semibold text-slate-700">Note:</strong> ${escapeHtml(item.warning)}
-                  </p>`) : ''}
-              </div>
+            data-id="${escapeHtml(item.id)}"
+            role="option"
+            aria-selected="${isActive ? 'true' : 'false'}"
+            class="location-card snap-start shrink-0 w-[320px] sm:w-[375px] lg:w-[400px] text-left bg-white/95 hover:bg-white border-2 border-slate-200 rounded-2xl p-3.5 sm:p-4 shadow-sm flex flex-col justify-between gap-2.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${isActive ? 'is-active' : ''}"
+          >
+            <div class="space-y-1.5 min-w-0">
+              <!-- Badge stato -->
+              ${item.badgeText ? `
+                <div class="flex items-center">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] font-semibold tracking-tight ${getBadgeClasses(item.badgeTone)}">
+                    ${escapeHtml(item.badgeText)}
+                  </span>
+                </div>` : ''}
 
-              <!-- 2. Città e 3. Minuti durata eclissi affiancati per salvare altezza -->
+              <!-- 1. Nome struttura -->
+              <h2 class="text-[13.5px] sm:text-sm font-bold text-slate-900 leading-snug line-clamp-2" title="${escapeHtml(fullTitle)}">
+                ${escapeHtml(item.nome)}
+              </h2>
+
+              <!-- 2. Città e 3. Minuti durata eclissi affiancati -->
               <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs">
                 <div class="flex items-center gap-1 font-medium text-slate-600 min-w-0 max-w-full">
                   <svg class="w-3.5 h-3.5 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -749,16 +823,24 @@
                 </div>
               </div>
 
-              <!-- 4. Breve descrizione + warning compatto -->
+              <!-- 4. Breve descrizione + warning critico (con icona solo per criticità reali) -->
               <div class="space-y-1 pt-0.5" title="${escapeHtml(fullDescTooltip)}">
                 ${item.descrizione ? `
                   <p class="text-[11px] leading-snug text-slate-600 line-clamp-3">
                     ${escapeHtml(item.descrizione)}
                   </p>` : ''}
-                ${item.warning ? `
-                  <p class="text-[10.5px] leading-snug text-amber-900 bg-amber-50/90 border border-amber-200/80 rounded-lg px-2 py-1 line-clamp-2">
-                    <strong class="font-bold">⚠ Warning:</strong> ${escapeHtml(item.warning)}
-                  </p>` : ''}
+                ${item.warning ? (item.isCritical ? `
+                  <p class="text-[10.5px] leading-snug text-amber-950 bg-amber-50 border border-amber-300/90 rounded-lg px-2 py-1 flex items-start gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-amber-600 shrink-0 mt-[1px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                      <path d="M12 9v4"/>
+                      <path d="M12 17h.01"/>
+                    </svg>
+                    <span class="min-w-0 line-clamp-2"><strong class="font-bold">Warning:</strong> ${escapeHtml(item.warning)}</span>
+                  </p>` : `
+                  <p class="text-[10.5px] leading-snug text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg px-2 py-1 line-clamp-2">
+                    <strong class="font-semibold text-slate-700">Note:</strong> ${escapeHtml(item.warning)}
+                  </p>`) : ''}
               </div>
             </div>
 
@@ -769,7 +851,7 @@
                   ${item.prezzoDisplay}
                 </div>
                 ${item.prezzoNota ? `
-                  <div class="text-[10px] font-medium text-slate-500 mt-1 truncate" title="${escapeHtml(item.prezzoNota)}">
+                  <div class="text-[10.5px] font-medium text-slate-500 mt-1 truncate" title="${escapeHtml(item.prezzoNota)}">
                     ${escapeHtml(item.prezzoNota)}
                   </div>` : ''}
               </div>
@@ -777,14 +859,6 @@
           </button>
         `;
       }).join('');
-
-      // Collega click/tap sulle tile
-      container.querySelectorAll('.location-card').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = btn.getAttribute('data-id');
-          selectLocation(id, { source: 'carousel' });
-        });
-      });
     }
 
     function updateCarouselSelectionUI(id, shouldScroll) {
@@ -842,10 +916,58 @@
            </div>`
         : `<div class="text-[11px] text-slate-400 italic mt-1">Nessun rating Google dedicato</div>`;
 
+      // Pulsanti di prenotazione (Booking.com / Airbnb / link diretti)
+      const bookingButtons = [];
+      if (item.bookingUrl) {
+        bookingButtons.push(`
+          <a
+            href="${escapeHtml(item.bookingUrl)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex-1 min-w-[110px] inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#003580] hover:bg-[#00224f] text-white text-xs font-semibold transition"
+          >
+            Booking.com
+            <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 17 17 7"/>
+              <path d="M7 7h10v10"/>
+            </svg>
+          </a>
+        `);
+      }
+      if (item.airbnbUrl) {
+        bookingButtons.push(`
+          <a
+            href="${escapeHtml(item.airbnbUrl)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex-1 min-w-[110px] inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FF385C] hover:bg-[#e00b41] text-white text-xs font-semibold transition"
+          >
+            ${escapeHtml(item.airbnbLabel || 'Airbnb')}
+            <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 17 17 7"/>
+              <path d="M7 7h10v10"/>
+            </svg>
+          </a>
+        `);
+      }
+      if (Array.isArray(item.directLinks)) {
+        item.directLinks.forEach(dl => {
+          bookingButtons.push(`
+            <a
+              href="${escapeHtml(dl.url)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
+            >
+              ${escapeHtml(dl.label)}
+            </a>
+          `);
+        });
+      }
+
       return `
-        <div class="w-[290px] bg-white text-slate-900 font-sans overflow-hidden">
-          <div class="p-3.5 pr-9">
-            <!-- Header scheda Google -->
+        <div class="w-[310px] bg-white text-slate-900 font-sans overflow-hidden">
+          <div class="p-3.5 pr-10">
             <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-sky-700 mb-0.5">
               <span>Google Maps</span>
             </div>
@@ -856,7 +978,6 @@
 
             ${category ? `<div class="text-[11px] text-slate-500 mt-1">${escapeHtml(category)}</div>` : ''}
 
-            <!-- Dettagli Google (Indirizzo / Orari / Telefono / Note verifica) -->
             <div class="mt-2.5 pt-2.5 border-t border-slate-100 space-y-1.5 text-[12px] text-slate-700">
               ${address ? `
                 <div class="flex items-start gap-2">
@@ -890,8 +1011,12 @@
                 </div>` : ''}
             </div>
 
-            <!-- Azioni rapide Google Maps -->
-            <div class="mt-3 flex items-center gap-1.5">
+            ${bookingButtons.length > 0 ? `
+              <div class="mt-3 flex flex-wrap items-center gap-1.5">
+                ${bookingButtons.join('')}
+              </div>` : ''}
+
+            <div class="mt-2 flex items-center gap-1.5">
               <a
                 href="${escapeHtml(mapsUrl)}"
                 target="_blank"
@@ -929,127 +1054,148 @@
     }
 
     /* =====================================================================
-       MOTORE MAPPA: LEAFLET (Autonomo, gratuito, nessuna API Key richiesta)
+       GOOGLE MAPS JAVASCRIPT API
        ===================================================================== */
-    function initLeafletMap() {
-      try {
-        if (typeof L === 'undefined') {
-          showToast('Libreria mappa non caricata. Controlla la connessione.', 'error');
+    function loadGoogleMapsScript(apiKey) {
+      return new Promise((resolve, reject) => {
+        if (window.google && window.google.maps) {
+          resolve();
           return;
         }
-        if (state.leafletMap) return;
-
-        state.leafletMap = L.map('leafletMap', {
-          zoomControl: true,
-          scrollWheelZoom: true
-        }).setView([36.60, -4.45], 10);
-
-        // Stile pulito CartoDB Voyager (ottima leggibilità di coste e città)
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-          attribution: '&copy; OpenStreetMap &copy; CARTO',
-          maxZoom: 19,
-          subdomains: 'abcd'
-        }).addTo(state.leafletMap);
-
-        // Deseleziona se si chiude il popup o si clicca sul vuoto
-        state.leafletMap.on('popupclose', (e) => {
-          const closedId = e.popup?._locationId;
-          if (closedId && closedId === state.selectedId) {
-            state.selectedId = null;
-            updateCarouselSelectionUI(null, false);
-            updateLeafletMarkerStyles(null);
-          }
-        });
-      } catch (err) {
-        console.error('Errore init Leaflet:', err);
-        showToast('Errore inizializzazione mappa di anteprima.', 'error');
-      }
-    }
-
-    function createLeafletIcon(isActive) {
-      const size = isActive ? 36 : 28;
-      return L.divIcon({
-        className: 'custom-eclipse-div-icon',
-        html: `<div class="eclipse-pin-wrapper ${isActive ? 'is-active' : ''}" style="width:${size}px;height:${size}px;">
-                 <div class="eclipse-pin"></div>
-               </div>`,
-        iconSize: [size, size],
-        iconAnchor: [size / 2, size / 2],
-        popupAnchor: [0, -(size / 2) + 2]
+        window.__onGoogleMapsLoaded = () => resolve();
+        const script = document.createElement('script');
+        script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&language=it&region=IT&callback=__onGoogleMapsLoaded`;
+        script.async = true;
+        script.defer = true;
+        script.onerror = () => reject(new Error('Impossibile caricare Google Maps API.'));
+        document.head.appendChild(script);
       });
     }
 
-    function renderLeafletMarkers(fitAll = true) {
-      if (!state.leafletMap) initLeafletMap();
-      if (!state.leafletMap) return;
+    function createGooglePinIcon(isActive) {
+      const size = isActive ? 38 : 28;
+      const half = size / 2;
+      const halo = isActive
+        ? `<circle cx="${half}" cy="${half}" r="${half - 2}" fill="#16a34a" fill-opacity="0.32"/>`
+        : '';
+      const radius = isActive ? 11 : 9.5;
+      const strokeWidth = isActive ? 3.5 : 3;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${halo}<circle cx="${half}" cy="${half}" r="${radius}" fill="#fde047" stroke="${isActive ? '#dc2626' : '#ef4444'}" stroke-width="${strokeWidth}"/></svg>`;
+      return {
+        url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg),
+        scaledSize: new google.maps.Size(size, size),
+        anchor: new google.maps.Point(half, half)
+      };
+    }
 
-      // Rimuove eventuali marker precedenti
-      state.leafletMarkers.forEach(m => state.leafletMap.removeLayer(m));
-      state.leafletMarkers.clear();
+    function initGoogleMap() {
+      const gEl = document.getElementById('googleMap');
+      if (!gEl) return;
 
-      // Gestisce un leggero scostamento visivo SOLO per pin quasi sovrapposti
-      // (es. Marbella Villas e Club Playa Real a Marbesa) lasciando intatti lat/lng reali per "Percorso".
-      const placed = [];
-      const validCoords = [];
+      hideMapOverlay();
+      setEngineStatusBadge('ready');
 
-      state.items.forEach(item => {
-        if (item.lat === null || item.lng === null) return;
+      state.googleMap = new google.maps.Map(gEl, {
+        center: { lat: 36.60, lng: -4.45 },
+        zoom: 10,
+        mapTypeControl: true,
+        streetViewControl: true,
+        fullscreenControl: false,
+        clickableIcons: false
+      });
 
-        let displayLat = item.lat;
-        let displayLng = item.lng;
-        const collides = placed.some(
-          p => Math.abs(p.lat - displayLat) < 0.002 && Math.abs(p.lng - displayLng) < 0.002
-        );
-        if (collides) {
-          displayLat += 0.0026;
-          displayLng += 0.0032;
-        }
-        placed.push({ lat: displayLat, lng: displayLng });
+      state.googleInfoWindow = new google.maps.InfoWindow({
+        maxWidth: 340,
+        disableAutoPan: false,
+        pixelOffset: new google.maps.Size(0, 2)
+      });
 
+      // Solo quando l'utente chiude la X deselezioniamo tile e pin
+      state.googleInfoWindow.addListener('closeclick', () => {
+        state.selectedId = null;
+        updateCarouselSelectionUI(null, false);
+        updateGoogleMarkerStyles(null);
+      });
+
+      renderGoogleMarkers(true);
+      state.mapReady = true;
+
+      // Apri la scheda selezionata appena la mappa ha completato il primo posizionamento
+      if (state.selectedId) {
+        google.maps.event.addListenerOnce(state.googleMap, 'idle', () => {
+          if (state.selectedId) {
+            openGoogleInfoWindow(state.selectedId, { moveCamera: false });
+          }
+        });
+      }
+    }
+
+    function renderGoogleMarkers(fitAll = true) {
+      if (!state.googleMap) return;
+      state.googleMarkers.forEach(m => m.setMap(null));
+      state.googleMarkers.clear();
+
+      computeDisplayCoords(state.items).forEach(({ item, lat, lng }) => {
+        if (lat === null || lng === null) return;
         const isActive = item.id === state.selectedId;
-        const marker = L.marker([displayLat, displayLng], {
-          icon: createLeafletIcon(isActive),
-          zIndexOffset: isActive ? 1000 : 0,
-          title: item.nome
-        }).addTo(state.leafletMap);
-
-        // Tooltip discreto al passaggio del mouse su desktop
-        marker.bindTooltip(`${escapeHtml(item.nome)} · ${item.prezzoDisplay}`, {
-          direction: 'top',
-          offset: [0, -16],
-          className: 'pin-tooltip'
+        const marker = new google.maps.Marker({
+          position: { lat, lng },
+          map: state.googleMap,
+          title: `${item.nome} · ${item.prezzoDisplay}`,
+          icon: createGooglePinIcon(isActive),
+          zIndex: isActive ? 1000 : 1
         });
 
-        const popup = L.popup({
-          maxWidth: 300,
-          minWidth: 260,
-          autoPan: true,
-          autoPanPaddingTopLeft: L.point(24, 24),
-          autoPanPaddingBottomRight: L.point(24, 24)
-        }).setContent(buildInfoWindowHtml(item));
-        popup._locationId = item.id;
-
-        marker.bindPopup(popup);
-
-        // UX Inversa: cliccando sulla mappa si seleziona la tile corrispondente nel carosello
-        marker.on('click', () => {
+        marker.addListener('click', () => {
           selectLocation(item.id, { source: 'map' });
         });
 
-        state.leafletMarkers.set(item.id, marker);
-        validCoords.push([displayLat, displayLng]);
+        state.googleMarkers.set(item.id, marker);
       });
 
-      if (fitAll && validCoords.length > 0) {
-        fitAllMarkers();
-      }
+      if (fitAll) fitAllMarkers();
     }
 
-    function updateLeafletMarkerStyles(activeId) {
-      state.leafletMarkers.forEach((marker, id) => {
+    function updateGoogleMarkerStyles(activeId) {
+      state.googleMarkers.forEach((marker, id) => {
         const isActive = id === activeId;
-        marker.setIcon(createLeafletIcon(isActive));
-        marker.setZIndexOffset(isActive ? 1000 : 0);
+        marker.setIcon(createGooglePinIcon(isActive));
+        marker.setZIndex(isActive ? 1000 : 1);
+      });
+    }
+
+    function openGoogleInfoWindow(id, { moveCamera = true } = {}) {
+      if (!state.googleMap || !state.googleInfoWindow) return;
+      const item = state.items.find(x => x.id === id);
+      const marker = state.googleMarkers.get(id);
+      if (!item || !marker) {
+        showToast('Coordinate mancanti per questa località.', 'error');
+        return;
+      }
+
+      // 1. Chiude eventuale nuvoletta precedente per evitare glitch di ancoraggio
+      state.googleInfoWindow.close();
+
+      // 2. Aggiorna PRIMA la dimensione dell'icona (38x38) così l'ancora è precisa
+      updateGoogleMarkerStyles(id);
+
+      // 3. Posiziona la camera prima di aprire (senza allontanare se l'utente ha già zoomato)
+      if (moveCamera) {
+        const pos = marker.getPosition();
+        if (pos) {
+          if ((state.googleMap.getZoom() || 0) < 11) {
+            state.googleMap.setZoom(11);
+          }
+          state.googleMap.panTo(pos);
+        }
+      }
+
+      // 4. Imposta contenuto aggiornato e apre senza rubare il focus alle frecce tastiera
+      state.googleInfoWindow.setContent(buildInfoWindowHtml(item));
+      state.googleInfoWindow.open({
+        anchor: marker,
+        map: state.googleMap,
+        shouldFocus: false
       });
     }
 
@@ -1058,59 +1204,86 @@
        ===================================================================== */
     function selectLocation(id, { source = 'carousel', skipZoom = false } = {}) {
       const item = state.items.find(x => x.id === id);
-      if (!item || !state.leafletMap) return;
+      if (!item) return;
 
       state.selectedId = id;
       updateCarouselSelectionUI(id, source === 'map' || source === 'keyboard');
-      updateLeafletMarkerStyles(id);
 
-      const marker = state.leafletMarkers.get(id);
-      if (!marker) {
-        showToast('Coordinate mancanti per questa località.', 'error');
+      if (!state.mapReady) {
         return;
       }
 
-      const latLng = marker.getLatLng();
-      if (!skipZoom && (source === 'carousel' || source === 'keyboard')) {
-        const targetZoom = Math.max(state.leafletMap.getZoom(), 11);
-        state.leafletMap.flyTo(latLng, targetZoom, { duration: 0.45 });
-      }
-      if (!marker.isPopupOpen()) {
-        marker.openPopup();
-      }
+      const moveCamera = !skipZoom && (source === 'carousel' || source === 'keyboard');
+      openGoogleInfoWindow(id, { moveCamera });
     }
 
     function fitAllMarkers() {
-      if (state.leafletMap && state.leafletMarkers.size > 0) {
-        const group = L.featureGroup(Array.from(state.leafletMarkers.values()));
-        state.leafletMap.fitBounds(group.getBounds().pad(0.18), { maxZoom: 12 });
+      if (state.googleMap && state.googleMarkers.size > 0) {
+        const bounds = new google.maps.LatLngBounds();
+        state.googleMarkers.forEach(marker => bounds.extend(marker.getPosition()));
+        state.googleMap.fitBounds(bounds, { top: 56, right: 48, bottom: 56, left: 48 });
       }
     }
 
     /* =====================================================================
-       APPLICAZIONE DATI STATICI
+       AVVIO DATI E CARICAMENTO GOOGLE MAPS
        ===================================================================== */
-    function loadDatasetAndRender(rawList) {
+    async function loadDatasetAndRender(rawList) {
       state.items = rawList.map(item => ({
         ...item,
         minutiDisplay: item.minuti || '—',
         prezzoDisplay: formatEuroPrice(item.prezzoNum, item.prezzoApprox)
       }));
 
-      // Seleziona la prima struttura all'apertura senza stringere lo zoom sulla costa
       if (!state.selectedId || !state.items.some(i => i.id === state.selectedId)) {
         state.selectedId = state.items[0]?.id || null;
       }
 
       renderCarousel();
-      initLeafletMap();
-      state.leafletMap?.invalidateSize();
-      renderLeafletMarkers(true);
 
-      if (state.selectedId) {
-        setTimeout(() => {
-          selectLocation(state.selectedId, { source: 'carousel', skipZoom: true });
-        }, 280);
+      const key = (GOOGLE_MAPS_API_KEY || '').trim();
+      if (!key || key === 'YOUR_API_KEY_HERE') {
+        setEngineStatusBadge('placeholder');
+        showMapOverlay({
+          title: 'Inserisci la tua Google Maps API Key',
+          message: 'Apri <strong>index.html</strong> e sostituisci <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-900 font-mono text-xs">YOUR_API_KEY_HERE</code> nella riga <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-900 font-mono text-xs">const GOOGLE_MAPS_API_KEY</code> con la chiave generata su Google Cloud Console, poi ricarica la pagina.',
+          tone: 'amber'
+        });
+        return;
+      }
+
+      setEngineStatusBadge('loading');
+      showMapOverlay({
+        title: 'Caricamento Google Maps…',
+        message: 'Connessione a Maps JavaScript API in corso.',
+        tone: 'sky'
+      });
+
+      // Intercetta errori di autenticazione, fatturazione mancante o referrer HTTP bloccato
+      window.gm_authFailure = () => {
+        state.mapReady = false;
+        setEngineStatusBadge('error');
+        showMapOverlay({
+          title: 'Google Maps non autorizzata',
+          message: 'Verifica su Google Cloud Console che la <strong>chiave sia corretta</strong>, che la <strong>fatturazione sia attiva</strong>, che <strong>Maps JavaScript API</strong> sia abilitata e che l’URL/dominio rientri nelle restrizioni referrer HTTP.',
+          tone: 'red'
+        });
+        showToast('Errore di autenticazione Google Maps API.', 'error');
+      };
+
+      try {
+        await loadGoogleMapsScript(key);
+        initGoogleMap();
+      } catch (err) {
+        console.error(err);
+        state.mapReady = false;
+        setEngineStatusBadge('error');
+        showMapOverlay({
+          title: 'Impossibile caricare Google Maps',
+          message: 'Controlla la connessione Internet o eventuali estensioni del browser che bloccano <code>maps.googleapis.com</code>.',
+          tone: 'red'
+        });
+        showToast('Errore nel caricamento di Google Maps.', 'error');
       }
     }
 
@@ -1121,26 +1294,31 @@
       const scrollRightBtn = document.getElementById('scrollRightBtn');
       const fitBoundsBtn = document.getElementById('fitBoundsBtn');
 
-      // Ordinamento
+      // Event delegation sul carosello: click sempre attivo anche dopo riordino
+      carousel.addEventListener('click', (e) => {
+        const card = e.target.closest('.location-card');
+        if (!card) return;
+        const id = card.getAttribute('data-id');
+        if (id) selectLocation(id, { source: 'carousel' });
+      });
+
       sortSelect.addEventListener('change', (e) => {
         state.sortMode = e.target.value;
         renderCarousel();
         if (state.selectedId) updateCarouselSelectionUI(state.selectedId, true);
       });
 
-      // Frecce scorrimento carosello desktop
       scrollLeftBtn.addEventListener('click', () => {
-        carousel.scrollBy({ left: -260, behavior: 'smooth' });
+        carousel.scrollBy({ left: -380, behavior: 'smooth' });
       });
       scrollRightBtn.addEventListener('click', () => {
-        carousel.scrollBy({ left: 260, behavior: 'smooth' });
+        carousel.scrollBy({ left: 380, behavior: 'smooth' });
       });
 
-      // Mostra tutti i marker
       fitBoundsBtn.addEventListener('click', fitAllMarkers);
 
-      // Navigazione con frecce tastiera (comoda su desktop)
       document.addEventListener('keydown', (e) => {
+        if (e.target && e.target.tagName === 'SELECT') return;
         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
         if (state.displayItems.length === 0) return;
 
@@ -1154,10 +1332,9 @@
         selectLocation(state.displayItems[nextIdx].id, { source: 'keyboard' });
       });
 
-      // Ridimensionamento fluido mappa
       window.addEventListener('resize', () => {
-        if (state.leafletMap) {
-          state.leafletMap.invalidateSize();
+        if (state.googleMap && window.google && window.google.maps) {
+          google.maps.event.trigger(state.googleMap, 'resize');
         }
       });
     }

@@ -220,21 +220,37 @@
         </div>
       </div>
 
-      <!-- Pulsante rapido "Mostra tutti" -->
-      <button
-        id="fitBoundsBtn"
-        type="button"
-        class="absolute bottom-4 left-3 sm:left-4 z-10 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/95 hover:bg-white border border-slate-200 shadow-md text-xs font-semibold text-slate-700 transition active:scale-95"
-        title="Centra la mappa su tutti i punti"
-      >
-        <svg class="w-3.5 h-3.5 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M15 3h6v6"/>
-          <path d="M9 21H3v-6"/>
-          <path d="M21 3l-7 7"/>
-          <path d="M3 21l7-7"/>
-        </svg>
-        Vedi tutti
-      </button>
+      <!-- Pulsante rapido "Mostra tutti" + legenda colori marker -->
+      <div class="absolute bottom-4 left-3 sm:left-4 right-14 z-10 flex flex-wrap items-center gap-2 pointer-events-none">
+        <button
+          id="fitBoundsBtn"
+          type="button"
+          class="pointer-events-auto inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/95 hover:bg-white border border-slate-200 shadow-md text-xs font-semibold text-slate-700 transition active:scale-95"
+          title="Centra la mappa su tutti i punti"
+        >
+          <svg class="w-3.5 h-3.5 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h6v6"/>
+            <path d="M9 21H3v-6"/>
+            <path d="M21 3l-7 7"/>
+            <path d="M3 21l7-7"/>
+          </svg>
+          Vedi tutti
+        </button>
+
+        <div
+          class="pointer-events-auto inline-flex items-center gap-2.5 sm:gap-3 px-2.5 sm:px-3 py-2 rounded-xl bg-white/95 border border-slate-200 shadow-md text-[11px] sm:text-xs font-semibold text-slate-700"
+          aria-label="Legenda colori mappa"
+        >
+          <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background-color: #22c55e; border: 2.5px solid #14532d;" aria-hidden="true"></span>
+            <span>Prenotati<span id="legendBookedCount" class="font-medium text-slate-500 ml-0.5"></span></span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background-color: #fde047; border: 2.5px solid #ef4444;" aria-hidden="true"></span>
+            <span>Da valutare<span id="legendUnbookedCount" class="font-medium text-slate-500 ml-0.5"></span></span>
+          </span>
+        </div>
+      </div>
     </div>
   </main>
 
@@ -258,9 +274,10 @@
 
     /* =====================================================================
        DATI STATICI VERIFICATI
-       Include 10 alloggi in Costa del Sol 2027 (26/07 - 03/08, 8 notti):
-       - 5 prenotazioni Booking attive con cancellazione gratuita
+       Include 9 alloggi in Costa del Sol 2027 (26/07 - 03/08, 8 notti):
+       - 4 prenotazioni Booking attive con cancellazione gratuita + Erisa 1-29 (Airbnb, prenotato)
        - Rimossa Carihuela Playa 1D By IVI Real Estate (assenza esplicita AC)
+       - Rimossa Apartamento Sea View By Solymar Properties (Torre del Mar)
        - Promossa Marbella Elviria (ex Romana Playa / Don Carlos) a Booking attivo
        ===================================================================== */
     const LOCATIONS_DATA = [
@@ -321,35 +338,6 @@
         googleNote: 'Condivide l’area del Club Playa Real (marker separati sulla mappa per cliccarli entrambi).',
         googleUrl: 'https://www.google.com/maps/search/?api=1&query=Marbella+Villas+Marbesa+Marbella&query_place_id=ChIJwRewUZYhcw0RiW1BeXP4BTs',
         bookingUrl: 'https://www.booking.com/hotel/es/villas-marbesa-club.it.html'
-      },
-      {
-        id: 'loc-3',
-        originalIndex: 3,
-        nome: 'Apartamento Sea View By Solymar Properties',
-        badgeText: 'BLOCCATO · Canc. gratuita',
-        badgeTone: 'emerald',
-        citta: 'Torre del Mar',
-        minuti: '1m 46s - 1m 47s',
-        minutiSeconds: 106,
-        prezzoNum: 3584.50,
-        prezzoApprox: false,
-        prezzoNota: '8 notti, 26/07–03/08 · esatto 3.584,50€',
-        descrizione: 'Negozi e ristoranti: buoni, lungomare pianeggiante (200 m - 8 min spiaggia). Attrazioni per bambini: piscina all’aperto e passeggiata.',
-        warning: 'Probabile ASSENZA DI AC ad agosto, 7,0/10 (19 rec.), cauzione 200 €, no park privato, eclissi breve.',
-        isCritical: true,
-        lat: 36.74222,
-        lng: -4.08976,
-        nomeGoogle: 'C. Octavio López, 6',
-        indirizzo: 'C. Octavio López, 6, 29740 Torre del Mar, Málaga, Spagna',
-        categoria: 'Indirizzo Google Maps (alloggio privato)',
-        rating: null,
-        recensioni: null,
-        orari: '',
-        telefono: '',
-        sito: '',
-        googleNote: 'Su Google Maps è presente l’indirizzo civico; nessuna scheda attività dedicata con recensioni.',
-        googleUrl: 'https://www.google.com/maps/search/?api=1&query=6+Calle+Octavio+Lopez+Torre+del+Mar&query_place_id=ChIJ63O82ZdHcg0Rly-VqIuwHFs',
-        bookingUrl: 'https://www.booking.com/hotel/es/apartamento-sea-view-by-solymar-holiday.html'
       },
       {
         id: 'loc-4',
@@ -469,16 +457,17 @@
         googleUrl: 'https://www.google.com/maps/search/?api=1&query=Diamante+Home+in+Spain+BenalBeach+Apartments&query_place_id=ChIJ-b_pM5T9cg0RiOZaNhUCuOQ',
         bookingUrl: 'https://www.booking.com/hotel/es/diamante-apartment-benalbeach-615.html',
         directLinks: [
-          { label: 'Diretto 615', url: 'https://diamantespain.eu/apartaments/benalbeach-apartament-615-en/' },
+          { label: 'Diretto 615', url: 'https://diamantespain.eu/apartment-in-spain-benal-beach-615/' },
           { label: 'Diretto 622', url: 'https://diamantespain.eu/apartment-in-spain-benal-beach-622/' }
         ]
       },
       {
         id: 'loc-8',
         originalIndex: 8,
-        nome: 'Erisa',
-        badgeText: 'Airbnb · da PDF',
-        badgeTone: 'sky',
+        nome: 'Erisa 1-29',
+        isBooked: true,
+        badgeText: 'PRENOTATO · Airbnb',
+        badgeTone: 'emerald',
         citta: 'Torremolinos',
         minuti: '2m 46s',
         minutiSeconds: 166,
@@ -486,7 +475,7 @@
         prezzoApprox: true,
         prezzoNota: 'stimati 8 notti · 3.656€ su 7 notti',
         descrizione: 'Negozi e ristoranti: ottimi, 150 m dal mare e 15 min da Puerto Marina. Attrazioni per bambini: piscina comune e vita serale.',
-        warning: 'Verificare disponibilità 26/07, AC, parcheggio e cancellazione (32 recensioni, 4,69/5).',
+        warning: 'AC sì, parcheggio condominiale (da PDF); confermare prezzo esatto 8 notti e cancellazione (32 recensioni, 4,69/5).',
         isCritical: false,
         lat: 36.59998,
         lng: -4.51314,
@@ -498,10 +487,10 @@
         orari: 'Ufficio Marina: Lun–Ven 8:30–17:00',
         telefono: '+34 952 00 81 09',
         sito: 'https://www.puertomarinabenalmadena.com/',
-        googleNote: 'Valutazione Google riferita a Puerto Marina. Link Airbnb puntato all’unità più affine dell’Edificio Erisa (Erisa 2-31 di IVI): da verificare col PDF.',
+        googleNote: 'Valutazione Google riferita a Puerto Marina. Link Airbnb aggiornato all’unità esatta del PDF (Erisa 1-29).',
         googleUrl: 'https://www.google.com/maps/search/?api=1&query=Puerto+Marina+Torremolinos+Benalmadena&query_place_id=ChIJ330SE2X8cg0R2koQwZJV0Fk',
-        airbnbUrl: 'https://www.airbnb.com/rooms/38692699',
-        airbnbLabel: 'Airbnb (Erisa 2-31)'
+        airbnbUrl: 'https://www.airbnb.com/rooms/1415861020425882454',
+        airbnbLabel: 'Airbnb (Erisa 1-29)'
       },
       {
         id: 'loc-9',
@@ -528,10 +517,10 @@
         orari: 'Lun–Ven: 10:00–18:00 · Sab–Dom: 10:00–14:00',
         telefono: '+34 649 99 98 67',
         sito: 'http://www.skolmarbellaholidays.com/',
-        googleNote: 'Rimosso il vecchio place_id generico della città di Marbella: il link ora cerca direttamente l’indirizzo di Parque apartments. L’unità esatta da 4 camere su Airbnb va verificata col PDF.',
+        googleNote: 'Rimosso il vecchio place_id generico della città di Marbella: il link ora cerca direttamente l’indirizzo di Parque apartments. Link Airbnb aggiornato all’unità esatta del PDF (1-6C).',
         googleUrl: 'https://www.google.com/maps/search/?api=1&query=Parque+apartments+Av.+Arias+Maldonado+11+29602+Marbella',
-        airbnbUrl: 'https://www.airbnb.it/s/Parque-Marbella--Marbella--Spagna/homes',
-        airbnbLabel: 'Cerca Airbnb'
+        airbnbUrl: 'https://www.airbnb.com/rooms/1244235542506587201',
+        airbnbLabel: 'Airbnb (1-6C)'
       },
       {
         id: 'loc-10',
@@ -1046,15 +1035,36 @@
       });
     }
 
-    function createGooglePinIcon(isActive) {
+    function isBookedItem(item) {
+      if (!item) return false;
+      if (typeof item.isBooked === 'boolean') return item.isBooked;
+      return item.badgeTone === 'emerald' || /^BLOCCATO\b/i.test(String(item.badgeText || '').trim());
+    }
+
+    function updateMapLegendCounts() {
+      const bookedEl = document.getElementById('legendBookedCount');
+      const unbookedEl = document.getElementById('legendUnbookedCount');
+      if (!bookedEl || !unbookedEl) return;
+      const bookedCount = state.items.filter(isBookedItem).length;
+      const unbookedCount = state.items.length - bookedCount;
+      bookedEl.textContent = `(${bookedCount})`;
+      unbookedEl.textContent = `(${unbookedCount})`;
+    }
+
+    function createGooglePinIcon(isActive, isBooked = false) {
       const size = isActive ? 38 : 28;
       const half = size / 2;
+      const haloColor = isBooked ? '#15803d' : '#16a34a';
       const halo = isActive
-        ? `<circle cx="${half}" cy="${half}" r="${half - 2}" fill="#16a34a" fill-opacity="0.32"/>`
+        ? `<circle cx="${half}" cy="${half}" r="${half - 2}" fill="${haloColor}" fill-opacity="0.32"/>`
         : '';
       const radius = isActive ? 11 : 9.5;
       const strokeWidth = isActive ? 3.5 : 3;
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${halo}<circle cx="${half}" cy="${half}" r="${radius}" fill="#fde047" stroke="${isActive ? '#dc2626' : '#ef4444'}" stroke-width="${strokeWidth}"/></svg>`;
+      const fillColor = isBooked ? '#22c55e' : '#fde047';
+      const strokeColor = isBooked
+        ? (isActive ? '#052e16' : '#14532d')
+        : (isActive ? '#dc2626' : '#ef4444');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${halo}<circle cx="${half}" cy="${half}" r="${radius}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${strokeWidth}"/></svg>`;
       return {
         url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg),
         scaledSize: new google.maps.Size(size, size),
@@ -1112,12 +1122,13 @@
       computeDisplayCoords(state.items).forEach(({ item, lat, lng }) => {
         if (lat === null || lng === null) return;
         const isActive = item.id === state.selectedId;
+        const isBooked = isBookedItem(item);
         const marker = new google.maps.Marker({
           position: { lat, lng },
           map: state.googleMap,
-          title: `${item.nome} · ${item.prezzoDisplay}`,
-          icon: createGooglePinIcon(isActive),
-          zIndex: isActive ? 1000 : 1
+          title: `${item.nome}${isBooked ? ' (Prenotato)' : ''} · ${item.prezzoDisplay}`,
+          icon: createGooglePinIcon(isActive, isBooked),
+          zIndex: isActive ? 1000 : (isBooked ? 2 : 1)
         });
 
         marker.addListener('click', () => {
@@ -1132,9 +1143,11 @@
 
     function updateGoogleMarkerStyles(activeId) {
       state.googleMarkers.forEach((marker, id) => {
+        const item = state.items.find(x => x.id === id);
         const isActive = id === activeId;
-        marker.setIcon(createGooglePinIcon(isActive));
-        marker.setZIndex(isActive ? 1000 : 1);
+        const isBooked = isBookedItem(item);
+        marker.setIcon(createGooglePinIcon(isActive, isBooked));
+        marker.setZIndex(isActive ? 1000 : (isBooked ? 2 : 1));
       });
     }
 
@@ -1214,6 +1227,7 @@
       }
 
       renderCarousel();
+      updateMapLegendCounts();
 
       const key = (GOOGLE_MAPS_API_KEY || '').trim();
       if (!key || key === 'YOUR_API_KEY_HERE') {

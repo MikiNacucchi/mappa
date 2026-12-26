@@ -253,6 +253,10 @@
        Google Cloud Console (con la sola "Maps JavaScript API" abilitata).
        ===================================================================== */
     const GOOGLE_MAPS_API_KEY = 'AIzaSyADkBCdSJWJ1gt-GUUtP-5bSpFN9KtkGO0';
+    // Necessario per AdvancedMarkerElement. 'DEMO_MAP_ID' funziona subito;
+    // per uso stabile in produzione o stili personalizzati crea un Map ID su
+    // Google Cloud Console (Maps Platform > Gestione mappe) e inseriscilo qui.
+    const GOOGLE_MAPS_MAP_ID = 'DEMO_MAP_ID';
     /* =====================================================================
        DATI STATICI VERIFICATI
        Include 11 alloggi in Costa del Sol 2027 (26/07 - 03/08, 8 notti):
@@ -557,7 +561,7 @@
         citta: 'Nerja',
         minuti: '1m 42s',
         minutiSeconds: 102,
-        unita: ['3 camere 3,5 bagni'],
+        unita: ['3 camere 1 divano letto 3,5 bagni'],
         prezzoNum: 3770,
         prezzoApprox: false,
         prezzoNota: '8 notti, 26/07–03/08 · esatto 3.770€',
@@ -619,6 +623,8 @@
       selectedId: null,          // ID della località attiva
       sortMode: 'default',       // Ordine corrente
       mapReady: false,           // True quando Google Maps e i marker sono pronti
+      authFailed: false,         // True se Google Maps segnala errore di autenticazione
+      mapsLibs: null,            // Librerie caricate via google.maps.importLibrary
       googleMap: null,
       googleMarkers: new Map(),
       googleInfoWindow: null
@@ -1052,15 +1058,14 @@
        ===================================================================== */
     function loadGoogleMapsScript(apiKey) {
       return new Promise((resolve, reject) => {
-        if (window.google && window.google.maps) {
+        if (window.google && window.google.maps && typeof window.google.maps.importLibrary === 'function') {
           resolve();
           return;
         }
         window.__onGoogleMapsLoaded = () => resolve();
         const script = document.createElement('script');
-        script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&language=it&region=IT&callback=__onGoogleMapsLoaded`;
+        script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&loading=async&language=it&region=IT&callback=__onGoogleMapsLoaded`;
         script.async = true;
-        script.defer = true;
         script.onerror = () => reject(new Error('Impossibile caricare Google Maps API.'));
         document.head.appendChild(script);
       });
@@ -1079,7 +1084,16 @@
       bookedEl.textContent = `(${bookedCount})`;
       unbookedEl.textContent = `(${unbookedCount})`;
     }
-    function createGooglePinIcon(isActive, isBooked = false) {
+    function getMarkerLatLng(marker) {
+      const pos = marker && marker.position;
+      if (!pos) return null;
+      const lat = typeof pos.lat === 'function' ? pos.lat() : pos.lat;
+      const lng = typeof pos.lng === 'function' ? pos.lng() : pos.lng;
+      return (typeof lat === 'number' && typeof lng === 'number') ? { lat, lng } : null;
+    }
+    // Contenitore 0x0 ancorato sulla coordinata esatta (lat, lng) con pallino centrato
+    // tramite transform: translate(-50%, -50%) così InfoWindow e click risultano sempre allineati.
+    function createGooglePinElement(isActive, isBooked = false) {
       const size = isActive ? 38 : 28;
       const half = size / 2;
       const haloColor = isBooked ? '#15803d' : '#16a34a';
@@ -1092,30 +1106,57 @@
       const strokeColor = isBooked
         ? (isActive ? '#052e16' : '#14532d')
         : (isActive ? '#dc2626' : '#ef4444');
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${halo}<circle cx="${half}" cy="${half}" r="${radius}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${strokeWidth}"/></svg>`;
-      return {
-        url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg),
-        scaledSize: new google.maps.Size(size, size),
-        anchor: new google.maps.Point(half, half)
-      };
+      const anchor = document.createElement('div');
+      anchor.style.position = 'relative';
+      anchor.style.width = '0px';
+      anchor.style.height = '0px';
+      anchor.style.overflow = 'visible';
+      const pin = document.createElement('div');
+      pin.style.position = 'absolute';
+      pin.style.left = '0px';
+      pin.style.top = '0px';
+      pin.style.width = `${size}px`;
+      pin.style.height = `${size}px`;
+      pin.style.transform = 'translate(-50%, -50%)';
+      pin.style.cursor = 'pointer';
+      pin.style.pointerEvents = 'auto';
+      pin.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="display:block;pointer-events:none;">${halo}<circle cx="${half}" cy="${half}" r="${radius}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${strokeWidth}"/></svg>`;
+      anchor.appendChild(pin);
+      return anchor;
     }
-    function initGoogleMap() {
+    async function initGoogleMap() {
       const gEl = document.getElementById('googleMap');
       if (!gEl) return;
+      const [mapsLib, markerLib, coreLib] = await Promise.all([
+        google.maps.importLibrary('maps'),
+        google.maps.importLibrary('marker'),
+        google.maps.importLibrary('core')
+      ]);
+      if (state.authFailed) return;
+      state.mapsLibs = {
+        Map: mapsLib.Map,
+        InfoWindow: mapsLib.InfoWindow,
+        AdvancedMarkerElement: markerLib.AdvancedMarkerElement,
+        LatLngBounds: coreLib.LatLngBounds,
+        Size: coreLib.Size,
+        event: coreLib.event
+      };
+      const { Map: GoogleMap, InfoWindow, Size, event } = state.mapsLibs;
       hideMapOverlay();
       setEngineStatusBadge('ready');
-      state.googleMap = new google.maps.Map(gEl, {
+      state.googleMap = new GoogleMap(gEl, {
         center: { lat: 36.60, lng: -4.45 },
         zoom: 10,
+        mapId: GOOGLE_MAPS_MAP_ID,
         mapTypeControl: true,
         streetViewControl: true,
         fullscreenControl: false,
         clickableIcons: false
       });
-      state.googleInfoWindow = new google.maps.InfoWindow({
+      state.googleInfoWindow = new InfoWindow({
         maxWidth: 340,
         disableAutoPan: false,
-        pixelOffset: new google.maps.Size(0, 2)
+        pixelOffset: new Size(0, -20)
       });
       // Solo quando l'utente chiude la X deselezioniamo tile e pin
       state.googleInfoWindow.addListener('closeclick', () => {
@@ -1127,7 +1168,7 @@
       state.mapReady = true;
       // Apri la scheda selezionata appena la mappa ha completato il primo posizionamento
       if (state.selectedId) {
-        google.maps.event.addListenerOnce(state.googleMap, 'idle', () => {
+        event.addListenerOnce(state.googleMap, 'idle', () => {
           if (state.selectedId) {
             openGoogleInfoWindow(state.selectedId, { moveCamera: false });
           }
@@ -1135,21 +1176,24 @@
       }
     }
     function renderGoogleMarkers(fitAll = true) {
-      if (!state.googleMap) return;
-      state.googleMarkers.forEach(m => m.setMap(null));
+      if (!state.googleMap || !state.mapsLibs) return;
+      const { AdvancedMarkerElement } = state.mapsLibs;
+      state.googleMarkers.forEach(m => { m.map = null; });
       state.googleMarkers.clear();
       computeDisplayCoords(state.items).forEach(({ item, lat, lng }) => {
         if (lat === null || lng === null) return;
         const isActive = item.id === state.selectedId;
         const isBooked = isBookedItem(item);
-        const marker = new google.maps.Marker({
+        const marker = new AdvancedMarkerElement({
           position: { lat, lng },
           map: state.googleMap,
           title: `${item.nome}${isBooked ? ' (Prenotato)' : ''} · ${item.prezzoDisplay}`,
-          icon: createGooglePinIcon(isActive, isBooked),
-          zIndex: isActive ? 1000 : (isBooked ? 2 : 1)
+          content: createGooglePinElement(isActive, isBooked),
+          zIndex: isActive ? 1000 : (isBooked ? 2 : 1),
+          gmpClickable: true
         });
-        marker.addListener('click', () => {
+        marker.__pinStateKey = `${isActive ? '1' : '0'}-${isBooked ? '1' : '0'}`;
+        marker.addEventListener('gmp-click', () => {
           selectLocation(item.id, { source: 'map' });
         });
         state.googleMarkers.set(item.id, marker);
@@ -1161,8 +1205,12 @@
         const item = state.items.find(x => x.id === id);
         const isActive = id === activeId;
         const isBooked = isBookedItem(item);
-        marker.setIcon(createGooglePinIcon(isActive, isBooked));
-        marker.setZIndex(isActive ? 1000 : (isBooked ? 2 : 1));
+        const desiredKey = `${isActive ? '1' : '0'}-${isBooked ? '1' : '0'}`;
+        if (marker.__pinStateKey !== desiredKey) {
+          marker.content = createGooglePinElement(isActive, isBooked);
+          marker.__pinStateKey = desiredKey;
+        }
+        marker.zIndex = isActive ? 1000 : (isBooked ? 2 : 1);
       });
     }
     function openGoogleInfoWindow(id, { moveCamera = true } = {}) {
@@ -1175,11 +1223,11 @@
       }
       // 1. Chiude eventuale nuvoletta precedente per evitare glitch di ancoraggio
       state.googleInfoWindow.close();
-      // 2. Aggiorna PRIMA la dimensione dell'icona (38x38) così l'ancora è precisa
+      // 2. Aggiorna PRIMA l'aspetto del marker attivo (38x38)
       updateGoogleMarkerStyles(id);
       // 3. Posiziona la camera prima di aprire (senza allontanare se l'utente ha già zoomato)
       if (moveCamera) {
-        const pos = marker.getPosition();
+        const pos = getMarkerLatLng(marker);
         if (pos) {
           if ((state.googleMap.getZoom() || 0) < 11) {
             state.googleMap.setZoom(11);
@@ -1210,9 +1258,13 @@
       openGoogleInfoWindow(id, { moveCamera });
     }
     function fitAllMarkers() {
-      if (state.googleMap && state.googleMarkers.size > 0) {
-        const bounds = new google.maps.LatLngBounds();
-        state.googleMarkers.forEach(marker => bounds.extend(marker.getPosition()));
+      if (state.googleMap && state.googleMarkers.size > 0 && state.mapsLibs) {
+        const { LatLngBounds } = state.mapsLibs;
+        const bounds = new LatLngBounds();
+        state.googleMarkers.forEach(marker => {
+          const pos = getMarkerLatLng(marker);
+          if (pos) bounds.extend(pos);
+        });
         state.googleMap.fitBounds(bounds, { top: 56, right: 48, bottom: 56, left: 48 });
       }
     }
@@ -1247,7 +1299,9 @@
         tone: 'sky'
       });
       // Intercetta errori di autenticazione, fatturazione mancante o referrer HTTP bloccato
+      state.authFailed = false;
       window.gm_authFailure = () => {
+        state.authFailed = true;
         state.mapReady = false;
         setEngineStatusBadge('error');
         showMapOverlay({
@@ -1259,7 +1313,7 @@
       };
       try {
         await loadGoogleMapsScript(key);
-        initGoogleMap();
+        await initGoogleMap();
       } catch (err) {
         console.error(err);
         state.mapReady = false;
@@ -1311,8 +1365,8 @@
         selectLocation(state.displayItems[nextIdx].id, { source: 'keyboard' });
       });
       window.addEventListener('resize', () => {
-        if (state.googleMap && window.google && window.google.maps) {
-          google.maps.event.trigger(state.googleMap, 'resize');
+        if (state.googleMap && state.mapsLibs && state.mapsLibs.event) {
+          state.mapsLibs.event.trigger(state.googleMap, 'resize');
         }
       });
     }

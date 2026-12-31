@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -96,6 +97,14 @@
     }
     .gm-style-iw-ch {
       display: none !important;
+    }
+    /* Toggle punti di interesse famiglia nella legenda */
+    .poi-toggle-btn {
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, color 0.15s ease;
+    }
+    .poi-toggle-btn[aria-pressed="false"] {
+      opacity: 0.52;
+      text-decoration: line-through;
     }
     /* Evidenziazione prezzi con cifre incolonnate */
     .tabular-nums {
@@ -233,6 +242,21 @@
             <span class="w-3 h-3 rounded-full shrink-0" style="background-color: #fde047; border: 2.5px solid #ef4444;" aria-hidden="true"></span>
             <span>Da valutare<span id="legendUnbookedCount" class="font-medium text-slate-500 ml-0.5"></span></span>
           </span>
+          <span class="h-3.5 w-px bg-slate-200 shrink-0" aria-hidden="true"></span>
+          <button
+            id="togglePoisBtn"
+            type="button"
+            aria-pressed="true"
+            title="Mostra o nascondi i punti di interesse per famiglie sulla mappa"
+            class="poi-toggle-btn inline-flex items-center gap-1.5 px-2 py-0.5 -my-0.5 rounded-lg border border-violet-200 bg-violet-50 hover:bg-violet-100 text-violet-800 whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40"
+          >
+            <span class="w-3.5 h-3.5 rounded-[5px] shrink-0 inline-flex items-center justify-center" style="background-color: #7c3aed; border: 1.5px solid #4c1d95;" aria-hidden="true">
+              <svg class="w-2.5 h-2.5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2.5l2.85 5.77 6.37.93-4.61 4.49 1.09 6.34L12 17.04l-5.7 2.99 1.09-6.34-4.61-4.49 6.37-.93L12 2.5z"/>
+              </svg>
+            </span>
+            <span>Famiglie<span id="legendPoiCount" class="font-medium text-violet-600 ml-0.5"></span></span>
+          </button>
         </div>
       </div>
     </div>
@@ -268,8 +292,11 @@
        - 4 opzioni da valutare (tutte con prezzo effettivo verificato):
          Casa a schiera El Rodeo, Diamante BenalBeach 615+622,
          Parque Marbella 1-6C (Airbnb), Villa Burriana (Airbnb)
-       Esclusa: Carihuela Playa 1D By IVI Real Estate (confermata assenza AC,
-       solo ventilatore a piantana).
+       Escluse: Carihuela Playa 1D By IVI Real Estate (assenza AC, solo
+       ventilatore a piantana); zone Estepona e La Cala de Mijas (nessuna
+       soluzione trovata nel budget).
+       Include inoltre 17 punti di interesse per famiglie (solo pin sulla
+       mappa in FAMILY_POIS_DATA, nessuna tile nel carosello).
        ===================================================================== */
     const LOCATIONS_DATA = [
       {
@@ -598,9 +625,9 @@
         prezzoNum: 3932,
         prezzoApprox: false,
         prezzoNota: '8 notti, 26/07–03/08 · esatto 3.932€',
-        descrizione: 'A 650 m (9 min a piedi) da Playa de San Francisco (800 m indicati) e 950 m (13 min) da Playa de los Boliches. Stazione treni a 650 m (9 min); Bioparc Fuengirola a 1,3 km (17 min).',
-        warning: 'AC, piscina, parcheggio e punteggio/recensioni Booking da verificare (pagina bloccata); durata eclissi stimata (~3m 05s, da verificare).',
-        isCritical: true,
+        descrizione: 'A 650 m (9 min a piedi) da Playa de San Francisco (800 m indicati) e 950 m (13 min) da Playa de los Boliches. Stazione treni a 650 m (9 min); Bioparc Fuengirola a 1,3 km (17 min). AC e piscina confermate.',
+        warning: 'AC e piscina confermate; parcheggio e punteggio/recensioni Booking da verificare (pagina bloccata); durata eclissi stimata (~3m 05s, da verificare).',
+        isCritical: false,
         lat: 36.5459289,
         lng: -4.6219301,
         nomeGoogle: '797 HOLIDAY RENTALS - Atico duplex en Fuengirola con espectacular terraza - Duplex Apartment',
@@ -617,18 +644,352 @@
       }
     ];
     /* =====================================================================
+       PUNTI DI INTERESSE PER FAMIGLIE (Solo sulla mappa, nessuna tile)
+       Escluse zone Estepona e La Cala de Mijas.
+       Dati verificati via Google Maps.
+       ===================================================================== */
+    const FAMILY_POIS_DATA = [
+      {
+        id: 'poi-1',
+        nome: 'Parque de la Batería',
+        citta: 'Torremolinos',
+        categoria: 'Parco giochi e lago',
+        icona: 'park',
+        rating: 4.5,
+        recensioni: 11200,
+        indirizzo: 'Av. del Carmelo, 29620 Torremolinos, Málaga, Spagna',
+        orari: 'Lun–Gio, Dom: 07:30–21:00 · Ven–Sab: 07:30–22:00',
+        telefono: '',
+        sito: 'https://turismotorremolinos.es/es/descubre/lugares-de-interes/parque-de-la-bateria/',
+        descrizione: 'Spazio verde con sentieri, laghetto navigabile con barche, area giochi per bambini e fontane.',
+        nota: '',
+        isSeasonal: false,
+        lat: 36.6137788,
+        lng: -4.5066994,
+        googleUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0xd72fb8972f43b5b:0x77ff911b9d6af9de?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+      },
+      {
+        id: 'poi-2',
+        nome: 'Aqualand Torremolinos',
+        citta: 'Torremolinos',
+        categoria: 'Parco acquatico',
+        icona: 'water',
+        rating: 3.3,
+        recensioni: 11100,
+        indirizzo: 'C. Cuba, 10, 29620 Torremolinos, Málaga, Spagna',
+        orari: 'Chiusura stagionale invernale (verificare orari luglio–agosto 2027)',
+        telefono: '+34 630 84 94 03',
+        sito: 'http://www.aqualand.es/torremolinos',
+        descrizione: 'Grande parco acquatico per famiglie con scivoli, rapide e piscina a onde.',
+        nota: 'Risulta temporaneamente chiuso in inverno su Google Maps; verificare date di apertura estiva 2027.',
+        isSeasonal: true,
+        lat: 36.6259897,
+        lng: -4.5082274,
+        googleUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0xd72fb9027380a83:0x899748d3b9a586cb?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+      },
+      {
+        id: 'poi-3',
+        nome: 'Crocodile Park Torremolinos',
+        citta: 'Torremolinos',
+        categoria: 'Parco faunistico',
+        icona: 'animals',
+        rating: 3.8,
+        recensioni: 4500,
+        indirizzo: 'C. Cuba, 14, 29620 Torremolinos, Málaga, Spagna',
+        orari: 'Lun–Dom: 11:00–17:00',
+        telefono: '+34 650 73 68 77',
+        sito: 'https://www.cocodrilospark.com/',
+        descrizione: 'Piccolo parco con coccodrilli, visite guidate, bar e area didattica ravvicinata.',
+        nota: 'Adiacente ad Aqualand: verificare eventuali orari estivi estesi sul sito.',
+        isSeasonal: false,
+        lat: 36.6243843,
+        lng: -4.5089883,
+        googleUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0xd72fb9027380a83:0x7b0fe71deb5a33f6?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+      },
+      {
+        id: 'poi-4',
+        nome: 'Parque de la Paloma',
+        citta: 'Benalmádena',
+        categoria: 'Parco urbano',
+        icona: 'park',
+        rating: 4.6,
+        recensioni: 27100,
+        indirizzo: 'Av. Federico García Lorca, s/n, 29630 Benalmádena, Málaga, Spagna',
+        orari: 'Lun–Dom: 09:00–23:00',
+        telefono: '',
+        sito: 'http://www.andalucia.org/es/turismo-cultural/visitas/malaga/otras-visitas/parque-de-la-paloma/',
+        descrizione: 'Ampio parco urbano con laghetto artificiale, sentieri, aree giochi per bambini e zone ristoro.',
+        nota: '',
+        isSeasonal: false,
+        lat: 36.5935284,
+        lng: -4.5293123,
+        googleUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0xd72fc8c236760ab:0xf2add0e12df54fa4?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+      },
+      {
+        id: 'poi-5',
+        nome: 'Selwo Marina',
+        citta: 'Benalmádena',
+        categoria: 'Parco marino',
+        icona: 'aquarium',
+        rating: 4.0,
+        recensioni: 12600,
+        indirizzo: 'Parque de la Paloma s/n, 29630 Benalmádena, Málaga, Spagna',
+        orari: 'Lun–Dom: 10:00–18:00',
+        telefono: '+34 952 57 77 73',
+        sito: 'https://www.selwomarina.es/?utm_id=GMBtraffic&utm_medium=OrganicGMB&utm_source=google',
+        descrizione: 'Spettacoli di animali marini, uccelli e rettili, visite guidate e sessioni di alimentazione nel pinguinario.',
+        nota: '',
+        isSeasonal: false,
+        lat: 36.592469,
+        lng: -4.532156,
+        googleUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0xd72fccb5b6875e1:0x57b4559fb9d59504?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+      },
+      {
+        id: 'poi-6',
+        nome: 'Sea Life Benalmádena',
+        citta: 'Benalmádena',
+        categoria: 'Acquario',
+        icona: 'aquarium',
+        rating: 4.2,
+        recensioni: 11000,
+        indirizzo: 'Av. del Puerto Deportivo, s/n, 29630 Benalmádena, Málaga, Spagna',
+        orari: 'Lun–Dom: 11:00–18:45',
+        telefono: '+34 952 56 01 50',
+        sito: 'http://www.sealife.es/',
+        descrizione: 'Percorsi espositivi per famiglie dedicati alla fauna marina con aree gioco al Puerto Marina.',
+        nota: '',
+        isSeasonal: false,
+        lat: 36.59664,
+        lng: -4.5152,
+        googleUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0xd72fc6464826f57:0x8c470f36915fe0b6?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+      },
+      {
+        id: 'poi-7',
+        nome: 'Teleférico Benalmádena',
+        citta: 'Benalmádena',
+        categoria: 'Funivia panoramica',
+        icona: 'cablecar',
+        rating: 4.5,
+        recensioni: 7000,
+        indirizzo: 'Explanada del Tivoli, s/n, 29631 Benalmádena, Málaga, Spagna',
+        orari: 'Lun–Dom: 11:00–17:00',
+        telefono: '+34 952 57 77 73',
+        sito: 'https://www.telefericobenalmadena.com/?utm_id=GMBtraffic&utm_medium=OrganicGMB&utm_source=google',
+        descrizione: 'Salita in funivia di 15 minuti fino al Monte Calamorro con vista panoramica sulla costa.',
+        nota: '',
+        isSeasonal: false,
+        lat: 36.5988798,
+        lng: -4.5398201,
+        googleUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0xd72fc982a27fb63:0x1a948f5395d64ca8?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+      },
+      {
+        id: 'poi-8',
+        nome: 'Mariposario de Benalmádena (Monowa)',
+        citta: 'Benalmádena',
+        categoria: 'Parco farfalle',
+        icona: 'butterfly',
+        rating: 4.6,
+        recensioni: 14100,
+        indirizzo: 'C. Muerdago, s/n, 29639 Benalmádena, Málaga, Spagna',
+        orari: 'Lun–Dom: 10:00–18:00',
+        telefono: '+34 951 21 11 96',
+        sito: 'https://monowa.es/',
+        descrizione: 'Giardino tropicale in stile tempio thailandese con oltre 1.500 farfalle e pannelli didattici.',
+        nota: '',
+        isSeasonal: false,
+        lat: 36.5890637,
+        lng: -4.5814641,
+        googleUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0xd72e3404b5b7f37:0xddccf937addd6891?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+      },
+      {
+        id: 'poi-9',
+        nome: 'Castello di Colomares',
+        citta: 'Benalmádena',
+        categoria: 'Monumento storico',
+        icona: 'castle',
+        rating: 4.5,
+        recensioni: 26100,
+        indirizzo: 'Finca la Carraca, Ctra. Costa del Sol, s/n, 29639 Benalmádena, Málaga, Spagna',
+        orari: 'Lun: Chiuso · Mar–Dom: 10:00–18:00',
+        telefono: '+34 602 44 15 71',
+        sito: 'http://www.castillomonumentocolomares.com/',
+        descrizione: 'Monumento in stile castello dedicato a Cristoforo Colombo con architettura scenografica e vista mare.',
+        nota: '',
+        isSeasonal: false,
+        lat: 36.590567,
+        lng: -4.572672,
+        googleUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0xd72e347ec7ee20f:0xcc5a466280aa4e4b?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+      },
+      {
+        id: 'poi-10',
+        nome: 'Bioparc Fuengirola',
+        citta: 'Fuengirola',
+        categoria: 'Zoo immersivo',
+        icona: 'animals',
+        rating: 4.5,
+        recensioni: 22700,
+        indirizzo: 'C. Camilo José Cela, 6 y 8, 29640 Fuengirola, Málaga, Spagna',
+        orari: 'Lun–Dom: 10:00–18:00',
+        telefono: '+34 952 66 63 01',
+        sito: 'http://www.bioparcfuengirola.es/',
+        descrizione: 'Zoo con habitat naturalistici, radura nella giungla ricostruita e area giochi per bambini (1,3 km a piedi da 797 Holiday Rentals).',
+        nota: '',
+        isSeasonal: false,
+        lat: 36.5368411,
+        lng: -4.6277631,
+        googleUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0xd72e2146fdc4ab7:0x2e0da5ab840f91?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+      },
+      {
+        id: 'poi-11',
+        nome: 'Aquamijas',
+        citta: 'Las Lagunas de Mijas (vicino Fuengirola)',
+        categoria: 'Parco acquatico',
+        icona: 'water',
+        rating: 3.9,
+        recensioni: 7500,
+        indirizzo: 'Carr. de Cádiz, Km. 1016, 29651 Las Lagunas de Mijas, Málaga, Spagna',
+        orari: 'Inverno: Lun 10:30–18:30, Mar–Dom chiuso (verificare orari estivi 2027)',
+        telefono: '+34 952 46 04 04',
+        sito: 'https://aquamijas.com/?utm_source=google&utm_medium=organic&utm_campaign=google_business_profile',
+        descrizione: 'Parco acquatico con piscina a onde, scivoli e area bimbi, situato alle porte di Fuengirola (non a La Cala de Mijas).',
+        nota: 'Gli orari invernali attuali risultano molto ridotti; verificare il calendario estivo luglio–agosto 2027.',
+        isSeasonal: true,
+        lat: 36.538293,
+        lng: -4.6330707,
+        googleUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0xd72e21778d7f4b3:0x47dd55e9d69b477b?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+      },
+      {
+        id: 'poi-12',
+        nome: 'Castillo Sohail',
+        citta: 'Fuengirola',
+        categoria: 'Castello storico',
+        icona: 'castle',
+        rating: 4.4,
+        recensioni: 6800,
+        indirizzo: 'C. Tartesios, s/n, 29640 Fuengirola, Málaga, Spagna',
+        orari: 'Lun: Chiuso · Mar–Ven: 10:00–14:00 · Sab–Dom: 10:00–18:00',
+        telefono: '+34 663 99 67 27',
+        sito: 'https://fuengirola.gesturismo.com/wp-content/uploads/2026/09/HORARIO-CASTILLO-agosto-septiembre-26.png',
+        descrizione: 'Imponente fortezza del X secolo affacciata sulla costa, spesso sede di concerti ed eventi estivi all’aperto.',
+        nota: '',
+        isSeasonal: false,
+        lat: 36.5253188,
+        lng: -4.6288218,
+        googleUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0xd731dfc5da15ab9:0x9fae79e8f25ecfb0?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+      },
+      {
+        id: 'poi-13',
+        nome: 'Aventura Amazonia Marbella',
+        citta: 'Marbella (Elviria)',
+        categoria: 'Parco avventura',
+        icona: 'adventure',
+        rating: 4.6,
+        recensioni: 2000,
+        indirizzo: 'Av. Valeriano Rodríguez, 2, 29604 Marbella, Málaga, Spagna',
+        orari: 'Lun–Mer, Sab–Dom: 10:00–18:00 · Gio–Ven: Chiuso',
+        telefono: '+34 952 83 55 05',
+        sito: 'https://aventura-amazonia.com/parques-amazonia/marbella?utm_source=google&utm_medium=organic&utm_campaign=gbp_marbella',
+        descrizione: 'Parco avventura tra gli alberi nel cuore di Elviria, comodo per Marbella Villas, Don Carlos, Club Playa Real ed El Toro.',
+        nota: 'Verificare eventuali aperture giornaliere extra nei mesi estivi.',
+        isSeasonal: false,
+        lat: 36.4970531,
+        lng: -4.7743019,
+        googleUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0xd732745547b1d77:0xaa3444ef119d662a?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+      },
+      {
+        id: 'poi-14',
+        nome: 'Parque de la Constitución',
+        citta: 'Marbella',
+        categoria: 'Parco urbano e giochi',
+        icona: 'park',
+        rating: 4.4,
+        recensioni: 2000,
+        indirizzo: 'Av. Arias Maldonado, 14, 29602 Marbella, Málaga, Spagna',
+        orari: 'Lun–Dom: 08:00–22:00',
+        telefono: '+34 952 76 11 43',
+        sito: '',
+        descrizione: 'Parco tranquillo vicino al mare con area giochi, anfiteatro, osservatorio e caffetteria (adiacente a Parque Marbella 1-6C).',
+        nota: '',
+        isSeasonal: false,
+        lat: 36.507996,
+        lng: -4.8919586,
+        googleUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0xd7327ffe9408a35:0xdf098d5ba411bc51?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+      },
+      {
+        id: 'poi-15',
+        nome: 'Bulevar San Pedro Alcántara',
+        citta: 'Marbella (San Pedro)',
+        categoria: 'Parco lineare e giochi',
+        icona: 'park',
+        rating: 4.5,
+        recensioni: 787,
+        indirizzo: 'Av. Luis Braille, s/n · Av. Norberto Goizueta Díaz, 29670 San Pedro Alcántara, Málaga, Spagna',
+        orari: 'Aperto 24 ore su 24',
+        telefono: '+34 952 80 98 00',
+        sito: 'http://www.bulevarsanpedro.es/',
+        descrizione: 'Grande area pedonale con numerose aree giochi per bambini, pista da pattinaggio e teatro all’aperto (comoda per El Rodeo).',
+        nota: '',
+        isSeasonal: false,
+        lat: 36.4820717,
+        lng: -4.9888911,
+        googleUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0xd732a3db2bfac93:0x5ebb993dcc704d7?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+      },
+      {
+        id: 'poi-16',
+        nome: 'Grotta di Nerja',
+        citta: 'Nerja',
+        categoria: 'Grotta e visite guidate',
+        icona: 'cave',
+        rating: 4.6,
+        recensioni: 43200,
+        indirizzo: 'Carr. de Bajada a Playa de Maro, 29787 Nerja, Málaga, Spagna',
+        orari: 'Lun–Dom: 09:15–15:30',
+        telefono: '+34 952 52 95 20',
+        sito: 'http://www.cuevadenerja.es/',
+        descrizione: 'Vasto complesso di grotte visitabile con percorso guidato, comodo dalla villa vicino a Playa de Burriana.',
+        nota: '',
+        isSeasonal: false,
+        lat: 36.7620137,
+        lng: -3.8449325,
+        googleUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0xd722434962345d5:0x475ae954d6cb72a3?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+      },
+      {
+        id: 'poi-17',
+        nome: 'Balcón de Europa',
+        citta: 'Nerja',
+        categoria: 'Belvedere panoramico',
+        icona: 'viewpoint',
+        rating: 4.7,
+        recensioni: 33300,
+        indirizzo: 'Pl. Balcón de Europa, 5, 29780 Nerja, Málaga, Spagna',
+        orari: 'Aperto 24 ore su 24',
+        telefono: '',
+        sito: 'https://somosnerja.com/que-ver/balcon-de-europa/',
+        descrizione: 'Iconica terrazza sul mare nel centro di Nerja con vista panoramica su spiagge e montagne.',
+        nota: '',
+        isSeasonal: false,
+        lat: 36.7442379,
+        lng: -3.8754169,
+        googleUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0xd7225cab7307489:0x3399e76d9a2f587e?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+      }
+    ];
+    /* =====================================================================
        STATO APPLICATIVO
        ===================================================================== */
     const state = {
-      items: [],                 // Tutte le località caricate
+      items: [],                 // Tutte le località caricate (alloggi)
       displayItems: [],          // Località ordinate per visualizzazione
-      selectedId: null,          // ID della località attiva
+      pois: [],                  // Punti di interesse per famiglie (solo mappa)
+      showFamilyPois: true,      // Visibilità pin famiglie sulla mappa
+      selectedId: null,          // ID dell'alloggio attivo
+      selectedPoiId: null,       // ID del punto di interesse attivo
       sortMode: 'default',       // Ordine corrente
       mapReady: false,           // True quando Google Maps e i marker sono pronti
       authFailed: false,         // True se Google Maps segnala errore di autenticazione
       mapsLibs: null,            // Librerie caricate via google.maps.importLibrary
       googleMap: null,
       googleMarkers: new Map(),
+      googlePoiMarkers: new Map(),
       googleInfoWindow: null
     };
     /* =====================================================================
@@ -1080,11 +1441,193 @@
     function updateMapLegendCounts() {
       const bookedEl = document.getElementById('legendBookedCount');
       const unbookedEl = document.getElementById('legendUnbookedCount');
+      const poiEl = document.getElementById('legendPoiCount');
       if (!bookedEl || !unbookedEl) return;
       const bookedCount = state.items.filter(isBookedItem).length;
       const unbookedCount = state.items.length - bookedCount;
       bookedEl.textContent = `(${bookedCount})`;
       unbookedEl.textContent = `(${unbookedCount})`;
+      if (poiEl) poiEl.textContent = `(${state.pois.length})`;
+    }
+    function getPoiIconPath(icona) {
+      switch (icona) {
+        case 'water':
+          return '<path d="M12 3.2c-2.6 3.5-5.6 6.8-5.6 10.3a5.6 5.6 0 0 0 11.2 0c0-3.5-3-6.8-5.6-10.3z" fill="currentColor"/>';
+        case 'park':
+          return '<path d="M12 3l-5.5 7h3.2L7 15h4v4.5h2V15h4l-2.7-5h3.2L12 3z" fill="currentColor"/>';
+        case 'animals':
+          return '<circle cx="8" cy="9.2" r="1.8" fill="currentColor"/><circle cx="12" cy="7.4" r="1.9" fill="currentColor"/><circle cx="16" cy="9.2" r="1.8" fill="currentColor"/><path d="M12 11.4c-3 0-5.2 2.2-5.2 4.6 0 1.7 1.3 2.8 2.8 2.8 1 0 1.7-.4 2.4-.4s1.4.4 2.4.4c1.5 0 2.8-1.1 2.8-2.8 0-2.4-2.2-4.6-5.2-4.6z" fill="currentColor"/>';
+        case 'aquarium':
+          return '<path d="M3.5 12c2.4-3.7 6.3-5.2 10.1-4.1 1.7.5 3.1 1.4 4.1 2.4l2.8-2.1v7.6l-2.8-2.1c-1 1-2.4 1.9-4.1 2.4-3.8 1.1-7.7-.4-10.1-4.1z" fill="currentColor"/><circle cx="8.6" cy="11.2" r="1" fill="#7c3aed"/>';
+        case 'cablecar':
+          return '<path d="M4 7.5l16-3.2M12 6v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="6.5" y="10" width="11" height="8.5" rx="2" fill="currentColor"/><rect x="8.5" y="12" width="3" height="2.8" rx="0.6" fill="#7c3aed"/><rect x="12.5" y="12" width="3" height="2.8" rx="0.6" fill="#7c3aed"/>';
+        case 'butterfly':
+          return '<path d="M12 9.5C10.5 6.2 6.2 5 5.2 7.8c-.7 2 1.1 3.7 3.2 4.2-1.8.8-2.8 2.6-1.9 4.2.9 1.6 3.8 1.2 5.5-1.7 1.7 2.9 4.6 3.3 5.5 1.7.9-1.6-.1-3.4-1.9-4.2 2.1-.5 3.9-2.2 3.2-4.2-1-2.8-5.3-1.6-6.8 1.7z" fill="currentColor"/>';
+        case 'castle':
+          return '<path d="M5 19V8h2.5v2H10V6.5h4V10h2.5V8H19v11h-5v-4a2 2 0 0 0-4 0v4H5z" fill="currentColor"/>';
+        case 'adventure':
+          return '<path d="M12 3L4.5 19h15L12 3zm0 4.8l4.1 8.8H7.9L12 7.8z" fill="currentColor"/>';
+        case 'cave':
+          return '<path d="M3 19l5.2-11.5h7.6L21 19h-4.8v-4.2a4.2 4.2 0 0 0-8.4 0V19H3z" fill="currentColor"/>';
+        case 'viewpoint':
+          return '<path d="M12 4.5l2.3 4.8 5.2.7-3.8 3.6.9 5.2-4.6-2.5-4.6 2.5.9-5.2-3.8-3.6 5.2-.7L12 4.5z" fill="currentColor"/>';
+        default:
+          return '<path d="M12 2.5l2.85 5.77 6.37.93-4.61 4.49 1.09 6.34L12 17.04l-5.7 2.99 1.09-6.34-4.61-4.49 6.37-.93L12 2.5z" fill="currentColor"/>';
+      }
+    }
+    // Pin viola squadrato-arrotondato per far risaltare i POI famiglia
+    // rispetto ai cerchi verdi/gialli degli alloggi.
+    function createGooglePoiPinElement(icona, isActive = false, isSeasonal = false) {
+      const box = isActive ? 38 : 28;
+      const svgSize = isActive ? 46 : 34;
+      const half = svgSize / 2;
+      const offset = (svgSize - box) / 2;
+      const bgColor = isSeasonal ? '#a21caf' : '#7c3aed';
+      const borderColor = isActive ? '#2e1065' : '#ffffff';
+      const borderW = isActive ? 3 : 2.2;
+      const halo = isActive
+        ? `<rect x="1.5" y="1.5" width="${svgSize - 3}" height="${svgSize - 3}" rx="12" fill="${bgColor}" fill-opacity="0.28"/>`
+        : '';
+      const iconScale = isActive ? 0.92 : 0.72;
+      const iconTranslate = half - 12 * iconScale;
+      const anchor = document.createElement('div');
+      anchor.style.position = 'relative';
+      anchor.style.width = '0px';
+      anchor.style.height = '0px';
+      anchor.style.overflow = 'visible';
+      const pin = document.createElement('div');
+      pin.style.position = 'absolute';
+      pin.style.left = '0px';
+      pin.style.top = '0px';
+      pin.style.width = `${svgSize}px`;
+      pin.style.height = `${svgSize}px`;
+      pin.style.transform = 'translate(-50%, -50%)';
+      pin.style.cursor = 'pointer';
+      pin.style.pointerEvents = 'auto';
+      pin.style.filter = 'drop-shadow(0 2px 5px rgba(46, 16, 101, 0.42))';
+      pin.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${svgSize}" height="${svgSize}" viewBox="0 0 ${svgSize} ${svgSize}" style="display:block;pointer-events:none;color:#ffffff;">${halo}<rect x="${offset}" y="${offset}" width="${box}" height="${box}" rx="8.5" fill="${bgColor}" stroke="${borderColor}" stroke-width="${borderW}"/><g transform="translate(${iconTranslate.toFixed(2)}, ${iconTranslate.toFixed(2)}) scale(${iconScale})">${getPoiIconPath(icona)}</g></svg>`;
+      anchor.appendChild(pin);
+      return anchor;
+    }
+    function computePoiDisplayCoords(pois, accDisplayItems) {
+      const placed = accDisplayItems
+        .filter(p => p.lat !== null && p.lng !== null)
+        .map(p => ({ lat: p.lat, lng: p.lng }));
+      const nudgeSteps = [
+        [0.0017, 0.0019],
+        [-0.0017, 0.0019],
+        [0.0017, -0.0019],
+        [-0.0017, -0.0019],
+        [0.0026, 0.0],
+        [0.0, 0.0028]
+      ];
+      return pois.map(poi => {
+        let displayLat = poi.lat;
+        let displayLng = poi.lng;
+        const hits = (lt, lg) => placed.some(
+          p => Math.abs(p.lat - lt) < 0.0014 && Math.abs(p.lng - lg) < 0.0014
+        );
+        if (hits(displayLat, displayLng)) {
+          for (const [dLat, dLng] of nudgeSteps) {
+            if (!hits(poi.lat + dLat, poi.lng + dLng)) {
+              displayLat = poi.lat + dLat;
+              displayLng = poi.lng + dLng;
+              break;
+            }
+          }
+        }
+        placed.push({ lat: displayLat, lng: displayLng });
+        return { poi, lat: displayLat, lng: displayLng };
+      });
+    }
+    function buildPoiInfoWindowHtml(poi) {
+      const rating = poi.rating;
+      const reviewCount = poi.recensioni;
+      const phoneHref = (poi.telefono || '').replace(/\s+/g, '');
+      const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${poi.lat},${poi.lng}`;
+      const ratingBlock = rating !== null && rating !== undefined && !Number.isNaN(Number(rating))
+        ? `<div class="flex items-center gap-1.5 mt-1">
+             <span class="text-xs font-bold text-slate-900">${Number(rating).toFixed(1).replace('.', ',')}</span>
+             <div class="flex items-center">${renderStarsHtml(rating)}</div>
+             ${reviewCount ? `<span class="text-[11px] text-slate-500">(${Number(reviewCount).toLocaleString('it-IT')})</span>` : ''}
+           </div>`
+        : '';
+      const headerTone = poi.isSeasonal ? 'text-fuchsia-700' : 'text-violet-700';
+      const btnBg = poi.isSeasonal ? 'bg-fuchsia-700 hover:bg-fuchsia-800' : 'bg-violet-600 hover:bg-violet-700';
+      return `
+        <div class="w-[305px] bg-white text-slate-900 font-sans overflow-hidden">
+          <div class="p-3.5 pr-10">
+            <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider ${headerTone} mb-0.5">
+              <span>Famiglie · ${escapeHtml(poi.categoria)}</span>
+            </div>
+            <h3 class="text-[14px] font-bold text-slate-900 leading-snug">${escapeHtml(poi.nome)}</h3>
+            <div class="text-[11px] font-medium text-slate-500 mt-0.5">${escapeHtml(poi.citta)}</div>
+            ${ratingBlock}
+            ${poi.descrizione ? `<p class="text-[12px] text-slate-700 leading-snug mt-2">${escapeHtml(poi.descrizione)}</p>` : ''}
+            <div class="mt-2.5 pt-2.5 border-t border-slate-100 space-y-1.5 text-[12px] text-slate-700">
+              ${poi.indirizzo ? `
+                <div class="flex items-start gap-2">
+                  <svg class="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                  </svg>
+                  <span class="leading-snug">${escapeHtml(poi.indirizzo)}</span>
+                </div>` : ''}
+              ${poi.orari ? `
+                <div class="flex items-start gap-2">
+                  <svg class="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                  <span class="leading-snug text-[11.5px]">${escapeHtml(poi.orari)}</span>
+                </div>` : ''}
+              ${poi.telefono ? `
+                <div class="flex items-center gap-2">
+                  <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                  </svg>
+                  <a href="tel:${escapeHtml(phoneHref)}" class="text-violet-700 hover:underline">${escapeHtml(poi.telefono)}</a>
+                </div>` : ''}
+              ${poi.nota ? `
+                <div class="text-[11px] text-amber-950 bg-amber-50 rounded-lg px-2.5 py-1.5 border border-amber-200 leading-snug">
+                  ${escapeHtml(poi.nota)}
+                </div>` : ''}
+            </div>
+            <div class="mt-3 flex items-center gap-1.5">
+              <a
+                href="${escapeHtml(poi.googleUrl)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg ${btnBg} text-white text-xs font-semibold transition"
+              >
+                Scheda Google
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 17 17 7"/>
+                  <path d="M7 7h10v10"/>
+                </svg>
+              </a>
+              <a
+                href="${escapeHtml(directionsUrl)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition"
+                title="Calcola indicazioni su Google Maps"
+              >
+                Percorso
+              </a>
+              ${poi.sito ? `
+                <a
+                  href="${escapeHtml(poi.sito)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition"
+                >
+                  Sito
+                </a>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
     }
     function getMarkerLatLng(marker) {
       const pos = marker && marker.position;
@@ -1160,11 +1703,13 @@
         disableAutoPan: false,
         pixelOffset: new Size(0, -20)
       });
-      // Solo quando l'utente chiude la X deselezioniamo tile e pin
+      // Solo quando l'utente chiude la X deselezioniamo tile e pin (alloggi e POI)
       state.googleInfoWindow.addListener('closeclick', () => {
         state.selectedId = null;
+        state.selectedPoiId = null;
         updateCarouselSelectionUI(null, false);
         updateGoogleMarkerStyles(null);
+        updateGooglePoiMarkerStyles(null);
       });
       renderGoogleMarkers(true);
       state.mapReady = true;
@@ -1182,7 +1727,8 @@
       const { AdvancedMarkerElement } = state.mapsLibs;
       state.googleMarkers.forEach(m => { m.map = null; });
       state.googleMarkers.clear();
-      computeDisplayCoords(state.items).forEach(({ item, lat, lng }) => {
+      const accDisplay = computeDisplayCoords(state.items);
+      accDisplay.forEach(({ item, lat, lng }) => {
         if (lat === null || lng === null) return;
         const isActive = item.id === state.selectedId;
         const isBooked = isBookedItem(item);
@@ -1191,7 +1737,7 @@
           map: state.googleMap,
           title: `${item.nome}${isBooked ? ' (Prenotato)' : ''} · ${item.prezzoDisplay}`,
           content: createGooglePinElement(isActive, isBooked),
-          zIndex: isActive ? 1000 : (isBooked ? 2 : 1),
+          zIndex: isActive ? 1000 : (isBooked ? 12 : 11),
           gmpClickable: true
         });
         marker.__pinStateKey = `${isActive ? '1' : '0'}-${isBooked ? '1' : '0'}`;
@@ -1200,7 +1746,79 @@
         });
         state.googleMarkers.set(item.id, marker);
       });
+      renderGooglePoiMarkers(accDisplay);
       if (fitAll) fitAllMarkers();
+    }
+    function renderGooglePoiMarkers(accDisplay) {
+      if (!state.googleMap || !state.mapsLibs) return;
+      const { AdvancedMarkerElement } = state.mapsLibs;
+      state.googlePoiMarkers.forEach(m => { m.map = null; });
+      state.googlePoiMarkers.clear();
+      computePoiDisplayCoords(state.pois, accDisplay).forEach(({ poi, lat, lng }) => {
+        const isActive = poi.id === state.selectedPoiId;
+        const marker = new AdvancedMarkerElement({
+          position: { lat, lng },
+          map: state.showFamilyPois ? state.googleMap : null,
+          title: `★ ${poi.nome} (${poi.categoria})`,
+          content: createGooglePoiPinElement(poi.icona, isActive, poi.isSeasonal),
+          zIndex: isActive ? 1001 : 5,
+          gmpClickable: true
+        });
+        marker.__poiStateKey = isActive ? '1' : '0';
+        marker.addEventListener('gmp-click', () => {
+          selectPoi(poi.id);
+        });
+        state.googlePoiMarkers.set(poi.id, marker);
+      });
+    }
+    function updateGooglePoiMarkerStyles(activePoiId) {
+      state.googlePoiMarkers.forEach((marker, id) => {
+        const poi = state.pois.find(x => x.id === id);
+        if (!poi) return;
+        const isActive = id === activePoiId;
+        const desiredKey = isActive ? '1' : '0';
+        if (marker.__poiStateKey !== desiredKey) {
+          marker.content = createGooglePoiPinElement(poi.icona, isActive, poi.isSeasonal);
+          marker.__poiStateKey = desiredKey;
+        }
+        marker.zIndex = isActive ? 1001 : 5;
+      });
+    }
+    function selectPoi(id) {
+      const poi = state.pois.find(x => x.id === id);
+      const marker = state.googlePoiMarkers.get(id);
+      if (!poi || !marker || !state.googleMap || !state.googleInfoWindow) return;
+      state.selectedId = null;
+      state.selectedPoiId = id;
+      updateCarouselSelectionUI(null, false);
+      updateGoogleMarkerStyles(null);
+      updateGooglePoiMarkerStyles(id);
+      state.googleInfoWindow.close();
+      state.googleInfoWindow.setContent(buildPoiInfoWindowHtml(poi));
+      state.googleInfoWindow.open({
+        anchor: marker,
+        map: state.googleMap,
+        shouldFocus: false
+      });
+    }
+    function toggleFamilyPoisVisibility() {
+      state.showFamilyPois = !state.showFamilyPois;
+      const btn = document.getElementById('togglePoisBtn');
+      if (btn) btn.setAttribute('aria-pressed', state.showFamilyPois ? 'true' : 'false');
+      state.googlePoiMarkers.forEach(marker => {
+        marker.map = state.showFamilyPois ? state.googleMap : null;
+      });
+      if (!state.showFamilyPois && state.selectedPoiId) {
+        state.selectedPoiId = null;
+        if (state.googleInfoWindow) state.googleInfoWindow.close();
+        updateGooglePoiMarkerStyles(null);
+      }
+      showToast(
+        state.showFamilyPois
+          ? `Punti famiglia mostrati sulla mappa (${state.pois.length}).`
+          : 'Punti famiglia nascosti dalla mappa.',
+        'info'
+      );
     }
     function updateGoogleMarkerStyles(activeId) {
       state.googleMarkers.forEach((marker, id) => {
@@ -1212,7 +1830,7 @@
           marker.content = createGooglePinElement(isActive, isBooked);
           marker.__pinStateKey = desiredKey;
         }
-        marker.zIndex = isActive ? 1000 : (isBooked ? 2 : 1);
+        marker.zIndex = isActive ? 1000 : (isBooked ? 12 : 11);
       });
     }
     function openGoogleInfoWindow(id, { moveCamera = true } = {}) {
@@ -1225,7 +1843,9 @@
       }
       // 1. Chiude eventuale nuvoletta precedente per evitare glitch di ancoraggio
       state.googleInfoWindow.close();
-      // 2. Aggiorna PRIMA l'aspetto del marker attivo (38x38)
+      // 2. Aggiorna PRIMA l'aspetto del marker attivo (38x38) e ripristina eventuale POI
+      state.selectedPoiId = null;
+      updateGooglePoiMarkerStyles(null);
       updateGoogleMarkerStyles(id);
       // 3. Posiziona la camera prima di aprire (senza allontanare se l'utente ha già zoomato)
       if (moveCamera) {
@@ -1252,6 +1872,8 @@
       const item = state.items.find(x => x.id === id);
       if (!item) return;
       state.selectedId = id;
+      state.selectedPoiId = null;
+      updateGooglePoiMarkerStyles(null);
       updateCarouselSelectionUI(id, source === 'map' || source === 'keyboard');
       if (!state.mapReady) {
         return;
@@ -1260,25 +1882,43 @@
       openGoogleInfoWindow(id, { moveCamera });
     }
     function fitAllMarkers() {
-      if (state.googleMap && state.googleMarkers.size > 0 && state.mapsLibs) {
-        const { LatLngBounds } = state.mapsLibs;
-        const bounds = new LatLngBounds();
-        state.googleMarkers.forEach(marker => {
+      if (!state.googleMap || !state.mapsLibs) return;
+      const { LatLngBounds } = state.mapsLibs;
+      const bounds = new LatLngBounds();
+      let count = 0;
+      state.googleMarkers.forEach(marker => {
+        const pos = getMarkerLatLng(marker);
+        if (!pos) return;
+        bounds.extend(pos);
+        count += 1;
+      });
+      if (state.showFamilyPois) {
+        state.googlePoiMarkers.forEach(marker => {
           const pos = getMarkerLatLng(marker);
-          if (pos) bounds.extend(pos);
+          if (!pos) return;
+          bounds.extend(pos);
+          count += 1;
         });
-        state.googleMap.fitBounds(bounds, { top: 56, right: 48, bottom: 56, left: 48 });
       }
+      if (count === 0) return;
+      const isNarrow = window.innerWidth < 640;
+      state.googleMap.fitBounds(bounds, {
+        top: isNarrow ? 50 : 60,
+        right: isNarrow ? 40 : 60,
+        bottom: isNarrow ? 70 : 80,
+        left: isNarrow ? 40 : 60
+      });
     }
     /* =====================================================================
        AVVIO DATI E CARICAMENTO GOOGLE MAPS
        ===================================================================== */
-    async function loadDatasetAndRender(rawList) {
+    async function loadDatasetAndRender(rawList, rawPois = []) {
       state.items = rawList.map(item => ({
         ...item,
         minutiDisplay: item.minuti || '—',
         prezzoDisplay: formatEuroPrice(item.prezzoNum, item.prezzoApprox)
       }));
+      state.pois = Array.isArray(rawPois) ? rawPois.map(p => ({ ...p })) : [];
       if (!state.selectedId || !state.items.some(i => i.id === state.selectedId)) {
         state.selectedId = state.items[0]?.id || null;
       }
@@ -1353,6 +1993,8 @@
         carousel.scrollBy({ left: 380, behavior: 'smooth' });
       });
       fitBoundsBtn.addEventListener('click', fitAllMarkers);
+      const togglePoisBtn = document.getElementById('togglePoisBtn');
+      if (togglePoisBtn) togglePoisBtn.addEventListener('click', toggleFamilyPoisVisibility);
       document.addEventListener('keydown', (e) => {
         if (e.target && e.target.tagName === 'SELECT') return;
         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -1377,7 +2019,7 @@
        ===================================================================== */
     window.addEventListener('load', () => {
       setupUIEvents();
-      loadDatasetAndRender(LOCATIONS_DATA);
+      loadDatasetAndRender(LOCATIONS_DATA, FAMILY_POIS_DATA);
     });
   </script>
 </body>
